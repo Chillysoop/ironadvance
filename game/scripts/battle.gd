@@ -783,6 +783,8 @@ func kb(u: Unit) -> float:
 	return 2.0 if u.weight == "light" else 1.0
 
 var owcam: OwCam  # overwatch slow-mo cinematic
+var hud_hover := false  # the cursor is on a HUD button or card: the world under it shows no hover tip
+var live_mouse := not OS.get_cmdline_user_args().has("--iatest")  # tests place b.mouse themselves
 
 func _ready() -> void:
 	set_process_unhandled_input(true)
@@ -1733,7 +1735,7 @@ func damage(tg: Unit, amt: int, src, o := {}) -> void:
 	if tg.kind == "barrel":
 		if not tg.primed:
 			tg.primed = true
-			var mul := (2.0 if own != null and own.perk("chain") else 1.0) * (1.5 if ks(own, "detbox") else 1.0)
+			var mul := barrel_mul(own) * (1.5 if ks(own, "detbox") else 1.0)
 			booms.append({"t": 1 if ks(own, "detbox") else 14, "x": tg.x, "y": tg.y - 9, "r": 44.0, "dmg": int(13 * mul), "owner": own, "barrel": tg})
 		return
 	if tg.kind == "fuel":
@@ -1741,7 +1743,7 @@ func damage(tg: Unit, amt: int, src, o := {}) -> void:
 			return
 		if o.get("blast", false) or ks(own, "detbox"):
 			tg.primed = true
-			var mul := (2.0 if own != null and own.perk("chain") else 1.0) * (1.5 if ks(own, "detbox") else 1.0)
+			var mul := barrel_mul(own) * (1.5 if ks(own, "detbox") else 1.0)
 			booms.append({"t": 1 if ks(own, "detbox") else 10, "x": tg.x, "y": tg.y - 15, "r": 84.0, "dmg": int(20 * mul), "owner": own, "barrel": tg})
 		elif tg.leak == null:
 			tg.leak = 2
@@ -1942,6 +1944,10 @@ func damage(tg: Unit, amt: int, src, o := {}) -> void:
 			pop_next = false
 	ui_dirty = true
 
+func barrel_mul(by) -> float:
+	## Chain Reaction (Vee) and Demo Expert (Finch): barrels and fuel tanks they set off hit twice as hard.
+	return 2.0 if by is Unit and (by.perk("chain") or by.perk("demoexpert")) else 1.0
+
 func crack_boss(bo: Unit) -> void:
 	if bo.plate <= 0 and bo.cracked:
 		return
@@ -2048,7 +2054,7 @@ func kill(tg: Unit, src) -> void:
 	feed_kill(tg, src)
 	if tg.fl.get("ace", false):
 		# V11: the Jackal Ace pays out
-		Run.scrip += Data.ACE_PAY
+		give_scrip(Data.ACE_PAY, tg.x, tg.y - tg.h - 66, "ace")
 		drop_loot(tg.x, tg.y - 20, {"type": "item", "item": Run.roll_item(3)})
 		banner("ACE DOWN!", Color("ffd23a"), "+%d SCRIP AND AN EPIC" % Data.ACE_PAY)
 	if tg.fl.has("nemesis"):
@@ -2094,6 +2100,13 @@ func kill(tg: Unit, src) -> void:
 		credit_card(src)
 		if src is Unit and src.team == "squad":
 			src.kills += 1  # C5: the service record
+			if src.perk("boobytrap") and faction(tg) == "jackal" and not is_boss(tg) and not src.dead:
+				# Finch's Booby Trap: the Jackals she kills go off (the perk had no code behind it)
+				booms.append({"t": 10, "x": tg.x, "y": tg.y - tg.h / 2.0, "r": 30.0, "dmg": 8, "owner": src})
+				float_text(tg, "BOOBY TRAP", Color("ff7a3d"))
+			if ks(src, "shinobi") and not src.dead and state == "player":
+				# Shinobi Garb keystone: Kage's kills make her PREDATOR (the keystone only gave its +3 HP)
+				add_status(src, "cloak", 2, src)
 			if state == "player" and not src.dead:
 				# D1 kill momentum: a kill opens up the next step
 				src.move_left += KILL_MOVE
@@ -5098,6 +5111,12 @@ func fast_forward() -> bool:
 
 func _process(delta: float) -> void:
 	var real := minf(0.1, delta)
+	if live_mouse:
+		# mouse motion over the HUD never reaches _unhandled_input, and a scroll moves the world under a
+		# still cursor: both left the enemy tooltip and target brackets on whatever was hovered last
+		hud_hover = get_viewport().gui_get_hovered_control() != null
+		if not hud_hover:
+			mouse = get_global_mouse_position()
 	owcam.step(real)
 	var sp := speed * (FAST_ENEMY if fast_forward() else 1.0) * owcam.slow
 	if not slow.is_empty():

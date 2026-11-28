@@ -77,6 +77,8 @@ func advance() -> void:
 
 func pick_command(id: String) -> void:
 	Run.cmd.append(id)
+	if id == "doubledown":
+		Run.extra_picks += 1  # the order's one use: the next level-up takes two options (nothing ever set this)
 	Sfx.play("levelup")
 	stage = "done"
 	done.emit()

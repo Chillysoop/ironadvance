@@ -163,7 +163,7 @@ func show_title() -> void:
 	var s := Screen.new()
 	s.mode = "title"
 	# N4: each mode says what it is
-	s.buttons = [["CAMPAIGN", func(): show_slots(), "5 ACTS  COMPANY OF %d  SAVED" % Data.COMPANY_MAX],
+	s.buttons = [["CAMPAIGN", func(): show_slots(), "5 ACTS  COMPANY OF %d  AUTOSAVES" % Data.COMPANY_MAX],
 		["QUICK RUN", func(): quick_run(), "%d LEVELS AND A FINALE" % Data.LEVELS.size()],
 		["TRAINING", func(): start_training(), "STEP BY STEP  ABOUT 10 MINUTES", Color("9aa2ae") if Run.meta.get("trained", false) else Color("ffb23e")]]
 	if int(Run.meta.get("lesson_at", 0)) > 0:
