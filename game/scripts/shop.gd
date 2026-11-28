@@ -292,6 +292,7 @@ func _process(_d: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	Tip.clear(self)
 	draw_rect(Rect2(0, 0, 960, 540), Color("1a1d22"))
 	for y in range(0, 540, 24):
 		for x in range(0, 960, 24):
@@ -358,6 +359,10 @@ func draw_card_fits() -> void:
 			Art.draw_char(self, Art.look_sheet(us[k]), "idle", 0, Vector2(x + 10 + k * 22, CARD_Y + 216), 1, false, 0, 1.0, 0, false, 0.6)
 		if us.is_empty():
 			Art.text(self, "ANYONE", Vector2(x, CARD_Y + 210), 8, Color("6c7480"))
+		else:
+			# a first-timer can't tell what the little faces mean: hovering them says
+			var names: Array = us.map(func(s): return s.def.name)
+			Tip.zone(self, Rect2(x, CARD_Y + 196, 104, 24), "SUITS " + ", ".join(names), "Their class trains with this card, so it fits how they fight. Anyone can still take it.", Color("62d26f"))
 		for s in Run.soldiers:
 			if not s.alive:
 				continue
