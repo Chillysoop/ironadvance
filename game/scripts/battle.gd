@@ -113,6 +113,7 @@ var last_hit_head := false
 var burn_tick := false    # a burn status is dealing damage right now (feat tracking)
 var relay_hand := 0       # captured relays (W3)
 var relay_intel := false
+var pin_unit: Unit = null     # M2: the enemy whose info box is pinned open by a click
 var slug_given := false
 var vpop := {}           # the boarding card: {u, type, mode: in|out|wreck, added, removed, t0}
 var loot_queue: Array = []   # pickups waiting for a decision (equip or stash) after the current action
@@ -1723,6 +1724,10 @@ func damage(tg: Unit, amt: int, src, o := {}) -> void:
 			o = o.duplicate()
 			o["crit"] = true
 			float_text(tg, "MARKED", Color("ff4d3d"), true)
+		if relay_intel and not tg.fl.has("sigint"):
+			tg.fl["sigint"] = true  # M7 SIGINT relay: the first hit on each enemy lands harder
+			amt += Data.SIGINT_DMG
+			float_text(tg, "SIGINT +%d" % Data.SIGINT_DMG, Color("53d4e2"), true)
 		# CROSSFIRE: two soldiers hit it from opposite sides this round
 		var side := int(signf(tg.x - own.x))
 		if side != 0:
@@ -2712,6 +2717,8 @@ func spend_card(u: Unit, idx: int, c_in = null) -> Dictionary:
 	act_type = c.get("type", "")
 	act_inst = inst
 	u.played += 1
+	if not c.get("sidearm", false):
+		u.mom_n += 1  # M6: the free sidearm doesn't tick Momentum
 	if ch != "":
 		chain(u, ch)
 	match ch:
@@ -2847,7 +2854,7 @@ func spend_card(u: Unit, idx: int, c_in = null) -> Dictionary:
 	var period := Data.MOMENTUM
 	if u.perk("highnoon") or (Run.has_cmd("tempo") and round_n == 1):
 		period = 2
-	if u.team == "squad" and u.played % period == 0:
+	if u.team == "squad" and not c.get("sidearm", false) and u.mom_n % period == 0:
 		# C1 momentum: every third card in a turn pays one energy back
 		u.energy += 1
 		float_text(u, "MOMENTUM +1", Color("b48cff"), true)
@@ -4314,26 +4321,63 @@ func supply_drop(title: String, for_unit) -> void:
 		Sfx.play("coin")
 	ui_dirty = true
 
-func level_up(u: Unit) -> void:
+func level_opts(u: Unit, lvl: int) -> Array:
+	var opts := Run.level_options(u.s)
+	if lvl >= Data.TRIM_LEVEL and trim_choices(u.s).size():
+		# M9: from level 9 a level-up can thin the deck instead of adding to it
+		opts.append({"kind": "service", "title": "VETERAN", "icon": "ic_card", "name": "TRIM A CARD", "id": "trim",
+			"text": "Remove one card from this deck for good. Deck %d > %d." % [u.s.deck.size(), u.s.deck.size() - 1]})
+	return opts
+
+func trim_choices(s: Dictionary) -> Array:
+	if s.deck.size() <= Services.MIN_DECK:
+		return []
+	var out: Array = s.deck.filter(func(c): return not c.has("src"))
+	out.sort_custom(func(a, c): return Data.tier_of(a) < Data.tier_of(c))  # weakest first; the grid shows 40
+	return out.slice(0, 40)
+
+func trim_card(u: Unit) -> bool:
+	var cands := trim_choices(u.s)
+	if cands.is_empty():
+		return false
+	var k := await ask("camp_up", "%s: TRIM A CARD" % u.def.name, "Pick one card to remove from the deck for good.", cands, u)
+	if k < 0:
+		return false
+	var c: Dictionary = cands[k]
+	u.s.deck.erase(c)
+	for pile in [u.draw, u.hand, u.disc]:
+		pile.erase(c)
+	log_msg("%s trimmed %s from the deck." % [u.def.name, Data.card(c).name])
+	float_text(u, "TRIMMED " + Data.card(c).name.to_upper(), Color("b48cff"))
+	Sfx.play("power")
+	ui_dirty = true
+	return true
+
+func level_up(u: Unit, step := 1, total := 1) -> void:
 	if u.dead:
 		return
 	# several levels from one blast queue up: name each step and say how many are left
 	var left: int = lvl_queue.count(u)
 	var shown: int = u.s.lvl - left
-	banner("LEVEL UP!", Color("ffd23a"), "%s IS NOW LEVEL %d" % [u.def.name, shown])
-	bark(u, pick(Data.BARKS.lvl))
-	var opts := Run.level_options(u.s)
+	if step == 1:
+		# M4: one banner for the whole run of level-ups, then the picks follow on one screen
+		banner("LEVEL UP!", Color("ffd23a"), "%s IS NOW LEVEL %d" % [u.def.name, shown] if total == 1 else "%s GAINED %d LEVELS: NOW LEVEL %d" % [u.def.name, total, u.s.lvl])
+		bark(u, pick(Data.BARKS.lvl))
+	var opts := level_opts(u, shown)
+	var count := "" if total == 1 else "  (%d OF %d)" % [step, total]
 	var picks := 1
 	if Run.extra_picks > 0:
 		Run.extra_picks -= 1
 		picks = 2
 	while picks > 0 and opts.size():
 		var more := "  %d more level-up%s after this one." % [left, "s" if left > 1 else ""] if left > 0 else ""
-		var ch := await ask("level", "%s  LEVEL %d" % [u.def.name, shown], "Pick %s: a new card, a stat boost or an ability.%s" % ["two" if picks > 1 else "one", more], opts, u)
+		var ch := await ask("level", "%s  LEVEL %d%s" % [u.def.name, shown, count], "Pick %s: a new card, a stat boost or an ability.%s" % ["two" if picks > 1 else "one", more], opts, u)
 		if ch == -2 and Run.rerolls > 0:
 			Run.rerolls -= 1
-			opts = Run.level_options(u.s)
+			opts = level_opts(u, shown)
 			continue
+		if ch <= -100 and opts[-100 - ch].get("id", "") == "trim":
+			continue  # the trim offer can't be banished
 		if ch <= -100 and Run.banishes > 0:
 			# banished options never show up for this soldier again this run
 			var bo: Dictionary = opts[-100 - ch]
@@ -4342,12 +4386,18 @@ func level_up(u: Unit) -> void:
 			Run.banished[u.s.key].append(bo.get("key", bo.get("id", "")))
 			Run.banishes -= 1
 			log_msg("%s banished from %s's pool." % [bo.get("name", Data.CARDS.get(bo.get("key", ""), {}).get("name", "?")), u.def.name])
-			opts = Run.level_options(u.s)
+			opts = level_opts(u, shown)
 			continue
 		if ch < 0:
 			give_scrip(15, u.x, u.y - u.h - 20, "L7152")
 			return
 		var o: Dictionary = opts[ch]
+		if o.get("id", "") == "trim" and o.kind == "service":
+			if not await trim_card(u):
+				continue  # backed out of the grid: the level-up is still there
+			opts.remove_at(ch)
+			picks -= 1
+			continue
 		opts.remove_at(ch)
 		picks -= 1
 		apply_level_option(u, o)
@@ -4399,10 +4449,17 @@ func flush_rewards() -> void:
 	while drop_queue.size():
 		var dq: Array = drop_queue.pop_front()
 		await supply_drop(dq[0], null if dq[1] == null or dq[1].dead else dq[1])
-	while lvl_queue.size():
-		var u: Unit = lvl_queue.pop_front()
+	# M4: a soldier's level-ups come back to back on one screen, counted "2 OF 3", with one banner
+	var order: Array = []
+	for q in lvl_queue:
+		if not order.has(q):
+			order.append(q)
+	for u in order:
+		var total: int = lvl_queue.count(u)
 		await wait(20)
-		await level_up(u)
+		for i in total:
+			lvl_queue.erase(u)
+			await level_up(u, i + 1, total)
 	flushing = false
 	ui_dirty = true
 
@@ -4629,6 +4686,7 @@ func start_player_turn() -> void:
 		s.aim_discount = false
 		s.kill_drawn = false
 		s.played = 0
+		s.mom_n = 0
 		s.seq = []
 		s.fl = {}
 		if s.immovable:
@@ -4818,6 +4876,8 @@ func check_pads() -> void:
 		for u in units:
 			if u.dead or u.gone or u.sunk or u.air or not (u.kind == "soldier" or u.kind == "enemy") or is_boss(u):
 				continue
+			if u.team == "enemy" and round_n <= 1:
+				continue  # M13: Jackals can't take a pad before the squad has had a turn
 			if absf(u.x - p.x) < 15 and absf(u.y - p.y) < 20:
 				grant_bonus(p, u)
 				break
@@ -5123,6 +5183,8 @@ func _process(delta: float) -> void:
 			mouse = get_global_mouse_position()
 	owcam.step(real)
 	var sp := speed * (FAST_ENEMY if fast_forward() else 1.0) * owcam.slow
+	if (busy or state != "player") and slow.is_empty() and owcam.slow >= 1.0:
+		sp *= SettingsScript.game_speed()  # M3: walks, enemy turns and waits; aiming and slow-mo keep their pace
 	if not slow.is_empty():
 		sp *= slow.k  # R2: a boss's big moment plays in slow motion
 		slow.t -= 1
@@ -5850,6 +5912,14 @@ func world_click(p: Vector2) -> void:
 		if tg != u:
 			select_unit(tg)
 		return
+	if tg != null and tg.kind == "enemy" and tg.team == "enemy" and not tg.dead:
+		# M2: with no card armed, a click on an enemy pins its info box. It used to be a walk order
+		# that spent the whole move running at it.
+		pin_unit = null if pin_unit == tg else tg
+		Sfx.play("select")
+		ui_dirty = true
+		return
+	pin_unit = null
 	if u != null and u.hang:
 		drop_hang(u)  # clicking the ground lets go and drops
 		return
@@ -5905,12 +5975,36 @@ func _act_advance() -> void:
 	for u in sq:
 		if u.dead or u.move_left <= 1:
 			continue
-		var sim := biome_rules.stop_before_mines(u, phys.sim_walk(u, u.x - u.move_left if west else u.x + u.move_left, u.move_left))
+		var sim := advance_stop(u, biome_rules.stop_before_mines(u, phys.sim_walk(u, u.x - u.move_left if west else u.x + u.move_left, u.move_left)), sq, west)
 		if sim.pts.is_empty():
 			continue
 		sel = u
 		await _act_walk(u, sim.pts, sim.used)
 	ui_dirty = true
+
+const ADVANCE_GAP := 40.0   # MOVE leaves this much room behind the squadmate ahead
+const RELAY_RING := 26.0    # ending a turn this close to a relay captures it
+
+func advance_stop(u: Unit, sim: Dictionary, sq: Array, west: bool) -> Dictionary:
+	## M1: an automatic walk (MOVE) ends short of the squadmate ahead, so the squad doesn't stack up on
+	## one spot, and never inside a relay's ring: taking a relay (alert +1, relay waves) is the player's call.
+	var pts: Array = sim.pts
+	var dir := -1.0 if west else 1.0
+	var ahead: Array = sq.filter(func(o): return o != u and not o.dead and (o.x - u.x) * dir > 0.0)
+	var relays: Array = units.filter(func(o): return o.kind == "relay" and not o.gone and not o.loot.get("taken", false) and absf(u.x - o.x) >= RELAY_RING)
+	var ok := func(x: float, y: float) -> bool:
+		if ahead.any(func(o): return absf(o.x - x) < ADVANCE_GAP and absf(o.y - y) < 40.0):
+			return false
+		return not relays.any(func(r): return absf(r.x - x) < RELAY_RING + 4.0 and absf(r.y - y) < 34.0)
+	var cut := pts.size()
+	while cut > 0 and (pts[cut - 1][2] or not ok.call(pts[cut - 1][0], pts[cut - 1][1])):
+		cut -= 1  # back up to the last standing spot that is clear
+	if cut == pts.size():
+		return sim
+	if cut == 0:
+		return {"pts": [], "x": u.x, "y": u.y, "used": 0.0}
+	pts = pts.slice(0, cut)
+	return {"pts": pts, "x": pts[-1][0], "y": pts[-1][1], "used": absf(pts[-1][0] - u.x)}
 
 func cycle_unit(d: int) -> void:
 	## TAB skips soldiers who have nothing left to do, unless nobody can act.

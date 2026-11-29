@@ -912,6 +912,8 @@ func run() -> void:
 			await deepfix()
 		"newplayer8":
 			await newplayer8()
+		"mpicks":
+			await mpicks()
 		"campsweep":
 			await campsweep()
 		"bcalls":
@@ -5548,8 +5550,9 @@ func bot(mission: int, max_rounds: int, fresh := true, custom := {}) -> bool:
 	b.mission_over.connect(func(w):
 		res.done = true; res.won = w
 		res.line = "rounds %d score %d kills %d cam %d/%d alive %d" % [b.round_n, b.score, b.stats.kills, int(b.cam_x), b.world_w, b.squad_alive().size()]
-		bot_stats.merge({"rounds": b.round_n, "kills": b.stats.kills, "downs": b.stats.kia, "fallen": b.stats.fallen.duplicate(), "cam": int(b.cam_x), "world": b.world_w, "alive": b.squad_alive().size(), "ticks": b.t})
-		main._on_mission_over(w), CONNECT_ONE_SHOT)
+		bot_stats.merge({"rounds": b.round_n, "kills": b.stats.kills, "downs": b.stats.kia, "fallen": b.stats.fallen.duplicate(), "cam": int(b.cam_x), "world": b.world_w, "alive": b.squad_alive().size(), "ticks": b.t}), CONNECT_ONE_SHOT)
+	# Main's handler frees the battle. It runs once the turn loop below has let go of it (M15): calling
+	# it from inside the signal left the loop's waits holding a freed battle ("Lambda capture was freed").
 	var last_shot := 0
 	while not res.done and b.round_n < max_rounds:
 		await until(func(): return res.done or (b.state == "player" and not b.busy), 20000)
@@ -5793,6 +5796,8 @@ func bot(mission: int, max_rounds: int, fresh := true, custom := {}) -> bool:
 		bot_stats.enemy_ticks += b.t - t0
 		var hp1: int = b.squad_alive().reduce(func(a, x): return a + x.hp, 0)
 		bot_stats.round_hp.append(hp0 - hp1)
+	if res.done:
+		main._on_mission_over(res.won)
 	if not res.done:
 		res.line = "rounds %d score %d kills %d cam %d/%d alive %d" % [b.round_n, b.score, b.stats.kills, int(b.cam_x), b.world_w, b.squad_alive().size()]
 	if not res.done:
@@ -5927,6 +5932,203 @@ func deepfix() -> void:
 	check(v.note_x(Vector2(b.cam_x + 700, 440), 150) < b.cam_x + 700, "down by the buttons it flips left of the cursor")
 	check(not b.live_mouse and not b.hud_hover, "tests keep placing the cursor themselves")
 	main.clear()
+func mpicks() -> void:
+	## Deep analysis picks M1-M14 (2026-11-29): MOVE spacing and relays, click-to-inspect, game speed,
+	## grouped level-ups, 2-cost cards, sidearm vs Momentum, SIGINT, the XP curve, TRIM A CARD,
+	## the full-length sight, the hovered card, world tags, round-1 pads, text size.
+	var SP = preload("res://scripts/settings.gd")
+	Run.meta["draft"] = ["moss", "hex", "vee", "rook"]
+	Run.meta["tips_off"] = true
+	Run.leave_campaign()
+	Run.new_run()
+	Run.first_run = false
+	# M5: the two-energy cards
+	var burst: Dictionary = Data.card({"key": "burst", "tier": 0})
+	var rifle: Dictionary = Data.card({"key": "rifle", "tier": 0})
+	check(burst.cost == 2 and burst.dmg[0] * burst.shots > rifle.dmg[0] * 2 and burst.spread < 0.05, "M5: Burst Fire out-hits two Rifle Shots (%d x %d-%d)" % [burst.shots, burst.dmg[0], burst.dmg[1]])
+	check(Data.card({"key": "bazooka", "tier": 0}).dmg == 17 and Data.card({"key": "clusterfrag", "tier": 0}).dmg == 11, "M5: Bazooka 17 and Cluster Frag 11")
+	# M8: levels 1 to 8 as before, then each level costs 15 more than the last
+	check(Run.xp_at(7) == 230 and Run.xp_at(8) - Run.xp_at(7) == 75 and Run.xp_at(9) - Run.xp_at(8) == 90 and Run.xp_at(10) - Run.xp_at(9) == 105, "M8: level 9 costs 75 XP, level 10 costs 90, level 11 costs 105")
+	check(Run.xp_at(1) == 14 and Run.xp_at(6) == 175, "M8: the early levels are untouched")
+	# M3, M14: the settings rows
+	check(is_equal_approx(SP.game_speed(), 1.0) and is_equal_approx(SP.text_scale(), 1.0), "M3/M14: speed and text size start at normal")
+	SP.set_value("speed", 200)
+	SP.set_value("text", 125)
+	check(is_equal_approx(SP.game_speed(), 2.0) and is_equal_approx(SP.text_scale(), 1.25), "M3/M14: 2X speed and LARGE text are saved")
+	var sp: Control = main.open_settings()
+	await frames_wait(4)
+	await shot("mpicks_settings")
+	check(sp.get_children().any(func(c): return c.get("text") == "2X"), "M3: the settings panel has the speed row")
+	sp.close()
+	SP.set_value("speed", 100)
+	var lv := Run.make_level("desert", 0)
+	lv["event"] = ""; lv["encounter"] = ""
+	lv.erase("remix"); lv.erase("rare"); lv.erase("road")
+	Run.level = lv
+	var b: Battle = main.start_battle(0, lv)
+	b.autopick = 0
+	await until(func(): return b.state == "player" and not b.busy)
+	var u: Unit = b.sel
+	var sq: Array = b.squad_alive()
+	# M6: the sidearm is free but doesn't tick Momentum; a deck card does
+	var foes: Array = b.units.filter(func(e): return e.team == "enemy" and e.kind == "enemy" and not e.dead and not b.is_boss(e))
+	check(foes.size() >= 2, "the level has Jackals to test on (%d)" % foes.size())
+	var e: Unit = foes[0]
+	e.x = u.x + 170; e.y = b.T.stand_y(e.x, 0); e.active = true; e.hp = 60; e.max_hp = 60
+	u.hand = [{"id": -2, "key": "sa_pistol", "tier": 0, "temp": true}]
+	u.energy = 3; u.played = 0; u.mom_n = 0
+	b.card_idx = 0
+	b.commit_aim(Vector2(e.x, e.y - 10))
+	await until(func(): return not b.busy, 700)
+	check(u.played == 1 and u.mom_n == 0, "M6: the Holdout Pistol is played but doesn't count toward Momentum (%d/%d)" % [u.played, u.mom_n])
+	u.mom_n = 2
+	u.hand = [{"id": -2, "key": "sa_pistol", "tier": 0, "temp": true}]
+	var en0 := u.energy
+	b.card_idx = 0
+	b.commit_aim(Vector2(e.x, e.y - 10))
+	await until(func(): return not b.busy, 700)
+	check(u.energy == en0, "M6: a sidearm shot on two pips pays nothing back (%d > %d)" % [en0, u.energy])
+	u.hand = [Run.new_card("rifle")]
+	b.card_idx = 0
+	b.commit_aim(Vector2(e.x, e.y - 10))
+	await until(func(): return not b.busy, 700)
+	check(u.mom_n == 3 and u.energy == en0, "M6: the third deck card still refunds its energy (%d, energy %d)" % [u.mom_n, u.energy])
+	# M7: SIGINT, the first hit on each enemy lands +3
+	var e2: Unit = foes[1]
+	e2.hp = 60; e2.max_hp = 60; e2.st.clear(); e2.armor = 0
+	b.damage(e2, 5, u)
+	check(e2.hp == 55, "M7: no relay, no bonus (%d)" % e2.hp)
+	b.relay_intel = true
+	b.damage(e2, 5, u)
+	check(e2.hp == 55 - 5 - Data.SIGINT_DMG, "M7: SIGINT adds %d to the first hit (%d)" % [Data.SIGINT_DMG, e2.hp])
+	b.damage(e2, 5, u)
+	check(e2.hp == 55 - 5 - Data.SIGINT_DMG - 5, "M7: and only the first (%d)" % e2.hp)
+	check(Data.RELAY_BUFFS.intel.text.contains("+3"), "M7: the relay's text says what it does now")
+	b.relay_intel = false
+	# M2: a click on an enemy with no card armed pins its box; it is not a walk order
+	b.cancel_card()
+	b.select_unit(u)
+	u.move_left = 200.0
+	var x0 := u.x
+	b.world_click(Vector2(e.x, e.y - 10))
+	await frames_wait(20)
+	check(b.pin_unit == e and not b.busy and is_equal_approx(u.x, x0), "M2: clicking a Jackal pins its info and nobody walks")
+	b.mouse = Vector2(b.cam_x + 300, 80)
+	await frames_wait(4)
+	await shot("mpicks_pinned")
+	b.world_click(Vector2(e.x, e.y - 10))
+	check(b.pin_unit == null, "M2: a second click lets go")
+	# M13: Jackals can't take a ready pad in round 1
+	var pad = b.units.filter(func(p2): return p2.kind == "pad")
+	if pad.size():
+		var pd: Unit = pad[0]
+		pd.loot.ready = true
+		pd.gone = false
+		var jk: Unit = foes[1]
+		jk.x = pd.x; jk.y = pd.y; jk.air = false
+		b.round_n = 1
+		b.check_pads()
+		check(pd.loot.ready, "M13: a Jackal on a ready pad in round 1 leaves it alone")
+		b.round_n = 2
+		b.check_pads()
+		check(not pd.loot.ready, "M13: from round 2 it can grab it")
+	else:
+		print("[mpicks] no pad on this level; M13 pad check skipped")
+	# M1: MOVE keeps the squad apart and stops short of a relay
+	for f in b.units:
+		if f.team == "enemy" and not b.is_boss(f):
+			f.hp = 0; f.dead = true; f.gone = true
+	var bx: float = sq[0].x
+	for i in sq.size():
+		ground_unit(b, sq[i], bx - i * 6.0)
+		sq[i].move_left = 260.0
+		sq[i].hand = []
+	var relay: Unit = null
+	for r in b.units:
+		if r.kind == "relay":
+			relay = r
+	if relay != null:
+		relay.gone = false; relay.loot["taken"] = false
+		relay.x = bx + 150.0; relay.y = b.T.stand_y(relay.x, 0)
+	b.state = "player"; b.busy = false
+	b.auto_advance()
+	await until(func(): return not b.busy, 2400)
+	await frames_wait(10)
+	var xs: Array = sq.map(func(s): return s.x)
+	xs.sort()
+	var gap := INF
+	for i in range(1, xs.size()):
+		gap = minf(gap, xs[i] - xs[i - 1])
+	check(gap >= Battle.ADVANCE_GAP - 6.0, "M1: after MOVE nobody stands closer than %d to a squadmate (%d)" % [int(Battle.ADVANCE_GAP), int(gap)])
+	check(sq.any(func(s): return s.x > bx + 40.0), "M1: the squad did advance")
+	if relay != null:
+		check(not sq.any(func(s): return absf(s.x - relay.x) < Battle.RELAY_RING and absf(s.y - relay.y) < 30), "M1: MOVE left nobody inside the relay's ring")
+	await shot("mpicks_move")
+	# M4 + M9: three level-ups come as one run, and from level 9 they offer TRIM A CARD
+	b.autopick = -1
+	var asked: Array = []
+	u.s.lvl = 8
+	u.s.xp = Run.xp_at(7)
+	var deck0: int = u.s.deck.size()
+	check(not b.level_opts(u, 8).any(func(o): return o.get("id", "") == "trim"), "M9: level 8 has no trim offer")
+	var o9: Array = b.level_opts(u, 9)
+	check(o9.size() == 4 and o9[-1].get("id", "") == "trim", "M9: level 9 adds TRIM A CARD as a fourth option (%d)" % o9.size())
+	b.autopick = 0
+	check(await b.trim_card(u) and u.s.deck.size() == deck0 - 1, "M9: trimming takes one card out of the deck (%d > %d)" % [deck0, u.s.deck.size()])
+	b.autopick = -1
+	b.state = "player"
+	b.drop_queue.clear(); b.loot_queue.clear(); b.lvl_queue.clear()
+	b.give_xp(u, Run.xp_at(10) - u.s.xp + 1)
+	check(b.lvl_queue.count(u) == 3, "M4: three level-ups queue for END TURN (%d)" % b.lvl_queue.count(u))
+	var fl := [false]
+	var go := func():
+		await b.flush_rewards()
+		fl[0] = true
+	go.call()
+	for step in 3:
+		await until(func(): return b.hud.modal.visible, 300)
+		var bg = b.hud.modal.get_child(0)
+		asked.append(str(bg.title))
+		if step == 0:
+			await shot("mpicks_levelups")
+		b.hud.picked.emit(0)
+		await frames_wait(6)
+	await until(func(): return fl[0], 300)
+	check(asked.size() == 3 and asked[0].contains("(1 OF 3)") and asked[2].contains("(3 OF 3)"), "M4: the three picks are counted on one screen: %s" % str(asked))
+	check(b.banners.size() <= 1 or not b.banners.any(func(q): return str(q).contains("IS NOW LEVEL")), "M4: one banner covers the run of level-ups")
+	# M10: the dim path runs past the sight
+	u.hand = [Run.new_card("rifle")]
+	b.state = "player"; b.busy = false
+	b.select_unit(u)
+	b.select_card(0)
+	b.mouse = Vector2(u.x + 300, u.y - 60)
+	await frames_wait(6)
+	await shot("mpicks_sight")
+	check(b.laser_of(u, Data.card(u.hand[0])) < 2000.0, "M10: the rifle's bright sight is still short; the dim line carries on past it")
+	b.cancel_card()
+	# M11: a hovered hand card lifts clear of the bottom edge
+	u.hand = [Run.new_card("rifle"), Run.new_card("frag")]
+	b.ui_dirty = true
+	await frames_wait(6)
+	if b.hud.cards.size():
+		var cv = b.hud.cards[0]
+		cv.hover = true
+		await frames_wait(40)
+		check(cv.position.y + cv.size.y <= 540.0, "M11: the hovered card's bottom edge is on screen (%d)" % int(cv.position.y + cv.size.y))
+		check(cv.scale.x > 1.2, "M14: with LARGE text the hovered card grows (%.2f)" % cv.scale.x)
+		await shot("mpicks_card")
+		cv.hover = false
+	else:
+		check(false, "M11: the hand has cards to hover")
+	# M12: stacked world tags step apart
+	var v = b.view
+	v.tag_rects.clear()
+	var y1: float = v.tag_y(500.0, 80.0, 300.0)
+	var y2: float = v.tag_y(505.0, 80.0, 300.0)
+	check(is_equal_approx(y1, 300.0) and y2 < y1 - 8.0, "M12: a second tag on the same spot steps up a row (%d, %d)" % [int(y1), int(y2)])
+	SP.set_value("text", 100)
+	main.clear()
+
 func newplayer8() -> void:
 	## New-player playtest 8 (2026-11-28) fixes: DONE stamp, JET vs hint strip, coach after boot camp,
 	## shop "suits" faces, supply drop FOUND, pinned fire team label.

@@ -1095,11 +1095,16 @@ func has_gear(id: String) -> bool:
 func has_perk(s: Dictionary, id: String) -> bool:
 	return s.perks.has(id)
 
-func xp_for_next(s: Dictionary) -> int:
-	var l: int = s.lvl
+func xp_at(l: int) -> int:
+	## Total XP that ends level l+1's bar. Past the table (level 9 on) each level costs
+	## XP_STEP_GROW more than the one before it (M8): 75, 90, 105...
 	if l < Data.XP_LEVELS.size():
 		return Data.XP_LEVELS[l]
-	return Data.XP_LEVELS[-1] + (l - Data.XP_LEVELS.size() + 1) * 60
+	var k: int = l - Data.XP_LEVELS.size() + 1
+	return Data.XP_LEVELS[-1] + k * Data.XP_STEP + Data.XP_STEP_GROW * k * (k + 1) / 2
+
+func xp_for_next(s: Dictionary) -> int:
+	return xp_at(int(s.lvl))
 
 func drill_ok(s: Dictionary) -> bool:
 	## B5: the Drill Sergeant only trains a soldier below the squad's highest level.
@@ -1114,10 +1119,7 @@ func drill_level(s: Dictionary) -> void:
 	s.xp = xp_floor(s)
 
 func xp_floor(s: Dictionary) -> int:
-	var l: int = s.lvl - 1
-	if l < Data.XP_LEVELS.size():
-		return Data.XP_LEVELS[l]
-	return Data.XP_LEVELS[-1] + (l - Data.XP_LEVELS.size() + 1) * 60
+	return xp_at(int(s.lvl) - 1)
 
 func add_xp(s: Dictionary, n: int) -> int:
 	## Adds XP and returns how many levels were gained.
