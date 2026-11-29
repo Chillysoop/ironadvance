@@ -15,6 +15,7 @@ SMOKE="$SMOKE tour guided keywords"  # guided: a bot that only clicks what boot 
 SMOKE="$SMOKE gearpick"  # mid-level gear panel, belt column, class auto-equip
 SMOKE="$SMOKE kpicks"  # thorough playtest picks K1-K8: boardwalks, bedrock floor, bosses, order bubbles, holds
 SMOKE="$SMOKE deepfix"  # deep playtest: dead abilities given code, stale hover, aim note
+SMOKE="$SMOKE newplayer8"  # new-player playtest 8: DONE stamp, JET vs hint, coach after boot camp, shop faces
 LONG="playtest campaignplay campsweep trailer campaign pinball survey bot bakefog"
 if [ "$1" = "--all" ]; then
   LIST=$(sed -n '/^\tmatch scenario:/,/^\t\t_:/p' tools/test_runner.gd | grep -oP '^\t\t"[a-z0-9_]+"' | tr -d '\t"')

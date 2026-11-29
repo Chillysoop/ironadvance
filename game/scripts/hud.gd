@@ -378,9 +378,13 @@ func hint_text() -> String:
 			return "FLARE: lob it. Jackals in the light take +3 from every hit for 2 turns."
 		if c.get("beacon", false) and c.get("bombs", 3) != 3:
 			return "%s: lob it onto the Jackals. %d shells land there when their phase starts." % [c.name.to_upper(), c.bombs]
+		if c.get("grapple", false):
+			return "%s: aim at a ledge or roof edge in reach. The line turns green when it will grip; click to zip up." % c.name.to_upper()
 		if c.get("girder", false):
 			return "GIRDER: click where the beam goes, even in mid-air. Shoot its bolt later to drop it."
 		if c.get("jump", false):
+			if b.in_lesson():
+				return "%s: aim the arc. You land soft." % c.name.to_upper()  # boot camp has no push zone yet
 			return "%s: aim the arc. You land soft. Landing in the push zone counts as a push." % c.name.to_upper()
 		if c.get("beacon", false):
 			return "BEACON: lob it onto the Jackals. Three bombs land there when their phase starts."
@@ -757,6 +761,9 @@ class Tag extends Control:
 				hud.b.select_unit(u)
 	func _process(_d: float) -> void:
 		queue_redraw()
+	func jets_ready(x: Unit) -> bool:
+		## Jet Boots still full this turn: the soldier can fly, so the tag shouldn't stamp them DONE.
+		return x.fuel_max > 0 and x.fuel >= x.fuel_max and not x.trapped
 	func _draw() -> void:
 		if u == null:
 			return
@@ -801,6 +808,7 @@ class Tag extends Control:
 			Art.text(self, tx, Vector2(x0 + w - 4, 11), 8, Color("62d26f"), HORIZONTAL_ALIGNMENT_RIGHT)
 		else:
 			Art.text(self, "LV%d" % u.s.lvl, Vector2(x0 + w - 4, 11), 8, Color("ffd23a"), HORIZONTAL_ALIGNMENT_RIGHT)
+		var stamp := ""
 		if not u.dead and b.state == "player":
 			# energy pips after the name, then a DONE stamp once they have nothing left
 			var nb := maxi(3, u.energy)
@@ -809,9 +817,9 @@ class Tag extends Control:
 				var bx := x0 + px + i * 7
 				draw_rect(Rect2(bx, 4, 5, 7), Color(0.05, 0.035, 0.03))
 				draw_rect(Rect2(bx + 1, 5, 3, 5), Color("ffd23a") if i < u.energy else Color("3b3f45"))
-			if not b.can_act(u):
+			if not b.can_act(u) and not jets_ready(u):
 				draw_rect(Rect2(x0 + 1, 1, w - 2, h - 2), Color(0.05, 0.035, 0.03, 0.55))
-				Art.text(self, "PINNED" if u.trapped else "DONE", Vector2(x0 + w - 6, 20), 8, Color("ff4d3d"), HORIZONTAL_ALIGNMENT_RIGHT, 1)  # T6
+				stamp = "PINNED" if u.trapped else "DONE"  # T6; drawn after the bars so they don't cover it
 			if b.inspect:
 				# P7: ALT intel sits on the plate's top row, instead of stacked over the squad
 				var info := "%dE MV%s ADR%d%s" % [u.energy, Data.meters(maxf(0, u.move_left)), u.adr, " OW" if u.overwatch > 0 else ""]
@@ -828,6 +836,11 @@ class Tag extends Control:
 			draw_rect(Rect2(x0 + 36, 22, roundf(bw * f), 1), Color("53d4e2"))
 		else:
 			Art.text(self, "DOWN" if u.downed else "KIA", Vector2(x0 + 36, 21), 8, Color("ffb23e") if u.downed else Color("ff4d3d"))
+		if stamp != "":
+			# a dark plate over the right end of the bars, so the stamp reads instead of mixing with HP
+			var sw := Art.text_width(stamp, 8) + 6
+			draw_rect(Rect2(x0 + w - 6 - sw, 13, sw + 3, 10), Color(0.05, 0.035, 0.03, 0.92))
+			Art.text(self, stamp, Vector2(x0 + w - 6, 21), 8, Color("ff4d3d"), HORIZONTAL_ALIGNMENT_RIGHT, 1)
 
 class PauseMenu extends Control:
 	## N7: the game menu. In battle Esc pauses under it; everywhere else (HQ, its rooms, the
@@ -1279,6 +1292,9 @@ class ModalBG extends Control:
 		if kind == "level" and who != null and who is Unit:
 			draw_now(who)
 		if kind == "level":
+			# a plate under the two help lines: without it they run over the squad's tags below the box
+			var hw := Art.text_width("REROLL (one token, also good at the gunsmith) deals three new options.  BANISH removes one option from this soldier's pool for the run.", 16, true)
+			draw_rect(Rect2(480 - hw / 2 - 8, 435, hw + 16, 33), Color(0.05, 0.035, 0.03, 0.92))
 			Art.text(self, "Abilities follow the soldier's two specialist paths (gold label): MINOR, then MAJOR, then CAPSTONE.", Vector2(480, 448), 16, Color("c9bfa8"), HORIZONTAL_ALIGNMENT_CENTER, 2, true)
 			Art.text(self, "REROLL (one token, also good at the gunsmith) deals three new options.  BANISH removes one option from this soldier's pool for the run.", Vector2(480, 463), 16, Color("c9bfa8"), HORIZONTAL_ALIGNMENT_CENTER, 2, true)
 		elif who != null and kind == "deck":
@@ -1830,6 +1846,15 @@ class Overlay extends Control:
 				hw = maxf(hw, Art.text_width(l, 16, true))
 			var top := 426.0 - lines.size() * 14
 			var strip := Rect2(480 - hw / 2 - 8, top - 2, hw + 16, lines.size() * 14 + 4)
+			var hx := 480.0
+			if hud.jet_btn.visible:
+				# the JET button sits at the strip's left end: slide the strip right so it isn't covered
+				var jr := Rect2(hud.jet_btn.position, hud.jet_btn.size)
+				if strip.intersects(jr):
+					var dx := minf(jr.end.x + 4 - strip.position.x, 952 - strip.end.x)
+					if dx > 0:
+						strip.position.x += dx
+						hx += dx
 			# aiming at something behind the strip: fade it nearly away
 			var al := 0.2 if hud.targeting and strip.grow(24).has_point(get_local_mouse_position()) else 1.0
 			# a hovered card lifts into the strip's spot: get out of its way
@@ -1841,7 +1866,7 @@ class Overlay extends Control:
 			draw_rect(strip, Color(0.05, 0.035, 0.03, 0.93 * al))
 			draw_rect(strip, Color(0.91, 0.86, 0.76, 0.28 * al), false, 1.0)
 			for i in lines.size():
-				Art.text(self, lines[i], Vector2(480, top + 11 + i * 14), 16, Color("e8dcc2"), HORIZONTAL_ALIGNMENT_CENTER, 0, true, al)
+				Art.text(self, lines[i], Vector2(hx, top + 11 + i * 14), 16, Color("e8dcc2"), HORIZONTAL_ALIGNMENT_CENTER, 0, true, al)
 		if b.state == "enemy":
 			var who: String = ("ENEMY: " + Data.ETYPES[b.acting.type].name.to_upper()) if b.acting != null else "ENEMY PHASE"
 			Art.text(self, who, Vector2(480, 402), 8, Color("ff4d3d"), HORIZONTAL_ALIGNMENT_CENTER)

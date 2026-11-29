@@ -37,6 +37,8 @@ func tag_y(cx: float, w: float, y: float) -> float:
 	tag_rects.append(Rect2(cx - w / 2.0 - 1, yy - 8, w + 2, 9))
 	return yy
 
+var late_words: Array = []  # [text, pos, color] world calls drawn on top of every body and prop
+
 func put_tag(text: String, p: Vector2, c: Color) -> void:
 	## A centered enemy tag, pulled in from the view edges and stepped clear of the others.
 	var q := in_view(p, text)
@@ -46,6 +48,7 @@ func _draw() -> void:
 	if b.T == null:
 		return
 	tag_rects.clear()
+	late_words.clear()
 	Art.big_heads = Run.toggle_on("bigheads")  # D3, for this draw only
 	var cx := b.cam_x
 	draw_ladders(cx)
@@ -96,6 +99,10 @@ func _draw() -> void:
 		pl.sort_custom(func(a, c): return (a == b.sel) if (a == b.sel) != (c == b.sel) else a.y - a.h < c.y - c.h)
 		for u in pl:
 			draw_plate(u)
+	for lw in late_words:
+		var tw := Art.text_width(lw[0], 8)
+		draw_rect(Rect2(lw[1].x - tw / 2 - 3, lw[1].y - 9, tw + 6, 12), Color(0.05, 0.035, 0.03, 0.75))
+		Art.text(self, lw[0], lw[1], 8, lw[2], HORIZONTAL_ALIGNMENT_CENTER)
 	Art.big_heads = false
 	draw_targeting()
 	draw_texts()
@@ -2675,9 +2682,10 @@ func draw_trooper(u: Unit, pos: Vector2, white: bool) -> void:
 	if pinned and trs.size() and trs[0] == u:
 		# one label over the pair, above the Jackals' name plates
 		var mid := pos + Vector2((trs[-1].x - u.x) / 2.0, 0)
-		Art.text(self, "FIRE TEAM PINNED DOWN", in_view(mid + Vector2(0, -64), "FIRE TEAM PINNED DOWN"), 8, Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER)
+		# drawn after every body and crate (late_words), so a crate in front can't hide the call
+		late_words.append(["FIRE TEAM PINNED DOWN", in_view(mid + Vector2(0, -64), "FIRE TEAM PINNED DOWN"), Color("ffd23a")])
 		if b.t % 40 < 20:
-			Art.text(self, "REACH US!", in_view(mid + Vector2(0, -76), "REACH US!"), 8, Color("62d26f"), HORIZONTAL_ALIGNMENT_CENTER)
+			late_words.append(["REACH US!", in_view(mid + Vector2(0, -76), "REACH US!"), Color("62d26f")])
 	var w := 20.0
 	draw_rect(Rect2(pos.x - w / 2, pos.y - 36, w, 3), C_DARK)
 	draw_rect(Rect2(pos.x - w / 2 + 1, pos.y - 35, (w - 2) * u.hp / maxf(1, u.max_hp), 1), Color("62d26f"))

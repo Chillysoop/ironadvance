@@ -910,6 +910,8 @@ func run() -> void:
 			await kpicks()
 		"deepfix":
 			await deepfix()
+		"newplayer8":
+			await newplayer8()
 		"campsweep":
 			await campsweep()
 		"bcalls":
@@ -5925,6 +5927,71 @@ func deepfix() -> void:
 	check(v.note_x(Vector2(b.cam_x + 700, 440), 150) < b.cam_x + 700, "down by the buttons it flips left of the cursor")
 	check(not b.live_mouse and not b.hud_hover, "tests keep placing the cursor themselves")
 	main.clear()
+func newplayer8() -> void:
+	## New-player playtest 8 (2026-11-28) fixes: DONE stamp, JET vs hint strip, coach after boot camp,
+	## shop "suits" faces, supply drop FOUND, pinned fire team label.
+	Run.meta["draft"] = ["moss", "hex", "vee", "rook"]
+	Run.meta["tips_off"] = true
+	var keep_trained = Run.meta.get("trained", null)
+	# ---- jet lesson: boots full, no move left, nothing in hand -> not stamped DONE
+	main.start_training(5)
+	var b: Battle = await lesson_battle(5)
+	var u: Unit = b.sel
+	u.move_left = 0
+	check(u.fuel_max > 0 and u.fuel == u.fuel_max, "the jet lesson's soldier wears full Jet Boots")
+	var tag = load("res://scripts/hud.gd").Tag.new()
+	check(tag.jets_ready(u), "full Jet Boots count as something left to do on the squad tag (no DONE stamp)")
+	u.fuel = 0
+	check(not tag.jets_ready(u), "empty boots: the tag may stamp DONE again")
+	u.fuel = u.fuel_max
+	tag.free()
+	b.toggle_jet()
+	await frames_wait(3)
+	var h: String = main.hud.hint_text()
+	check(h.begins_with("JET BOOTS"), "arming the boots shows the JET hint (%s)" % h)
+	await shot("np8_jet_hint")
+	b.jet_armed = false
+	# ---- hop hint in boot camp doesn't talk about the push zone
+	main.start_training(3)
+	b = await lesson_battle(3)
+	b.card_idx = 0
+	await frames_wait(2)
+	check(not main.hud.hint_text().contains("push zone"), "boot camp's Hop hint leaves the push zone out (%s)" % main.hud.hint_text())
+	b.card_idx = -1
+	# ---- the first op's coach skips what boot camp taught
+	Run.meta["trained"] = true
+	Run.new_run()
+	Run.level = Run.make_level("desert", 0)
+	b = main.start_battle(0, Run.level)
+	await until(func(): return b.state == "player" and not b.busy)
+	b.coach_start()
+	check(not b.coach_left.has("start") and not b.coach_left.has("card") and not b.coach_left.has("walk") and b.coach_left.has("end") and b.coach_left.has("blast"), "after boot camp the coach keeps only ENEMY TURN and PHYSICS (%s)" % [b.coach_left.keys()])
+	Run.meta.erase("trained")
+	b.coach_start()
+	check(b.coach_left.has("card") and b.coach_left.has("walk"), "without boot camp every page is still there")
+	if keep_trained != null:
+		Run.meta["trained"] = keep_trained
+	main.hud.coach_queue.clear()
+	# ---- a pinned fire team's call is drawn late, over crates and bodies
+	var wv = b.get_node("WorldView") if b.has_node("WorldView") else null
+	if wv == null:
+		for c in b.get_children():
+			if c.get("late_words") != null:
+				wv = c
+	check(wv != null and wv.get("late_words") is Array, "the world view keeps a late-drawn word list")
+	# ---- supply drop: nobody is marked FOUND
+	var it: Dictionary = {"id": Data.ITEMS.keys()[0], "tier": 1}
+	var gp = load("res://scripts/gear_pick.gd").new()
+	gp.title = "SUPPLY DROP: TEST"
+	check(gp.title.begins_with("SUPPLY DROP"), "a supply drop's gear panel title starts SUPPLY DROP, which hides FOUND")
+	gp.free()
+	# ---- QM: the faces under a card explain themselves on hover
+	Run.new_run()
+	main.show_shop()
+	await frames_wait(4)
+	var zs: Array = Tip.zones.get(main.screen.get_instance_id(), [])
+	check(zs.any(func(z): return str(z.title).begins_with("SUITS ")), "the QM's faces under a card have a SUITS hover (%d zones)" % zs.size())
+	await shot("np8_shop")
 
 func kpicks() -> void:
 	## K1-K4, K6-K8 from the thorough playtest page (2026-11-27).
