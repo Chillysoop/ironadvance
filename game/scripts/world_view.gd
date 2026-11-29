@@ -142,7 +142,7 @@ func draw_camp(c: Dictionary) -> void:
 			b.part({"x": c.fire + (randf() - 0.5) * 8, "y": g - 14, "vx": (randf() - 0.5) * 0.3, "vy": -0.6, "life": 40, "max": 40, "c": Color("ffb23e"), "s": 2.0, "g": -0.005})
 		draw_circle(Vector2(c.fire, g - 8), 34, Color(1, 0.6, 0.2, 0.08))
 	if not c.used:
-		Art.text(self, "CAMP", Vector2(c.fire, g - 90), 8, Color("62d26f"), HORIZONTAL_ALIGNMENT_CENTER)
+		put_tag("CAMP", Vector2(c.fire, g - 90), Color("62d26f"))
 
 func on_screen(x: float, pad := 140.0) -> bool:
 	return x > b.cam_x - pad and x < b.cam_x + Battle.W + pad
@@ -327,7 +327,7 @@ func draw_unit(u: Unit) -> void:
 			draw_rect(Rect2(pos.x - 13, pos.y - 34, 26, 4), C_DARK)
 			draw_rect(Rect2(pos.x - 12, pos.y - 33, 24.0 * u.hp / u.max_hp, 2), Color("ff7a3d"))
 			if b.t % 60 < 40:
-				Art.text(self, "TARGET", pos + Vector2(0, -38), 8, Color("ff4d3d"), HORIZONTAL_ALIGNMENT_CENTER)
+				put_tag("TARGET", pos + Vector2(0, -38), Color("ff4d3d"))
 			return
 		"truck":
 			# O5: the supply truck, olive cab on the right, canvas box behind
@@ -350,7 +350,7 @@ func draw_unit(u: Unit) -> void:
 				return
 			draw_rect(Rect2(pos.x - 20, pos.y - 40, 40, 4), C_DARK)
 			draw_rect(Rect2(pos.x - 19, pos.y - 39, 38.0 * u.hp / u.max_hp, 2), Color("62d26f"))
-			Art.text(self, "TRUCK", pos + Vector2(0, -44), 8, Color("62d26f"), HORIZONTAL_ALIGNMENT_CENTER)
+			put_tag("TRUCK", pos + Vector2(0, -44), Color("62d26f"))
 			return
 		"cache":
 			# a glint in the dirt every couple of seconds
@@ -617,7 +617,7 @@ func draw_pad(u: Unit, pos: Vector2) -> void:
 		draw_rect(Rect2(pos.x - 6, by - 6, 12, 2), Color(1, 1, 1, 0.45))
 		Art.text(self, B.glyph, Vector2(pos.x + 1, by + 4), 8, C_DARK, HORIZONTAL_ALIGNMENT_CENTER, 0)
 		if word_ok(pos, false):  # a pad's name matters most when you stand at it
-			Art.text(self, B.name, in_view(Vector2(pos.x, by - 12), B.name), 8, B.c, HORIZONTAL_ALIGNMENT_CENTER)
+			put_tag(B.name, in_view(Vector2(pos.x, by - 12), B.name), B.c)
 	else:
 		var a := 0.35 + 0.15 * sin(b.t / 12.0)
 		draw_rect(Rect2(pos.x - 6, pos.y - 26, 12, 22), Color(B.c, a * 0.25))
@@ -690,22 +690,22 @@ func draw_loot(u: Unit, pos: Vector2) -> void:
 			draw_rect(Rect2(p.x - 8, p.y - 6, 16, 3), Color("6c7078"))
 			draw_rect(Rect2(p.x - 4, p.y - 3, 3, 4), C_DARK)
 			if lab:
-				Art.text(self, Data.CARDS[L.card].name.to_upper(), p + Vector2(0, -14), 8, Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER)
+				put_tag(Data.CARDS[L.card].name.to_upper(), p + Vector2(0, -14), Color("ffd23a"))
 		"colors", "yellow":
 			draw_flag(pos, L.type, false)
 			if lab:
-				Art.text(self, "THEIR COLORS" if L.type == "colors" else "MARKED MAN", pos + Vector2(0, -40), 8, Color("ff7a3d") if L.type == "colors" else Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER)
+				put_tag("THEIR COLORS" if L.type == "colors" else "MARKED MAN", pos + Vector2(0, -40), Color("ff7a3d") if L.type == "colors" else Color("ffd23a"))
 		"bow":
 			draw_circle(p + Vector2(0, -4), 11, Color(1, 0.48, 0.24, 0.3 + 0.2 * sin(b.t / 5.0)))
 			draw_bow(p + Vector2(0, -4), 0.0)
 			if lab:
-				Art.text(self, "RAMBO BOW", p + Vector2(0, -20), 8, Color("ff7a3d"), HORIZONTAL_ALIGNMENT_CENTER)
+				put_tag("RAMBO BOW", p + Vector2(0, -20), Color("ff7a3d"))
 		"relic":
 			# G8: a boss trophy, squad gear only bosses carry
 			draw_circle(p + Vector2(0, -4), 13, Color(1, 0.7, 0.12, 0.35 + 0.25 * sin(b.t / 4.0)))
 			draw_texture_rect(Art.tex[Data.gear(L.id).icon], Rect2(p.x - 8, p.y - 12, 16, 16), false)
 			if lab:
-				Art.text(self, Data.gear(L.id).name.to_upper(), p + Vector2(0, -22), 8, Color("ffb21e"), HORIZONTAL_ALIGNMENT_CENTER)
+				put_tag(Data.gear(L.id).name.to_upper(), p + Vector2(0, -22), Color("ffb21e"))
 		"flare":
 			# a reinforcement flare: a red stick spitting green smoke, with a chute over it
 			draw_circle(p + Vector2(0, -4), 12, Color(0.38, 0.82, 0.44, 0.25 + 0.2 * sin(b.t / 5.0)))
@@ -716,7 +716,7 @@ func draw_loot(u: Unit, pos: Vector2) -> void:
 				var ph := fmod(b.t / 40.0 + k / 3.0, 1.0)
 				draw_circle(p + Vector2(sin(ph * 6.0 + k) * 4, -14 - ph * 22), 2 + ph * 4, Color(0.38, 0.82, 0.44, 0.6 * (1.0 - ph)))
 			if lab:
-				Art.text(self, "REINFORCEMENTS", in_view(p + Vector2(0, -42), "REINFORCEMENTS"), 8, Color("62d26f"), HORIZONTAL_ALIGNMENT_CENTER)
+				put_tag("REINFORCEMENTS", in_view(p + Vector2(0, -42), "REINFORCEMENTS"), Color("62d26f"))
 		"trophy":
 			draw_circle(p + Vector2(0, -4), 11, Color(1, 0.7, 0.12, 0.3 + 0.2 * sin(b.t / 5.0)))
 			draw_texture_rect(Art.tex.ic_star, Rect2(p.x - 8, p.y - 12, 16, 16), false)
@@ -1382,7 +1382,7 @@ func draw_relay(u: Unit, pos: Vector2) -> void:
 		draw_colored_polygon(PackedVector2Array([pos + Vector2(2, -34), pos + Vector2(14, -31), pos + Vector2(2, -28)]), Color("62d26f"))
 		var hold: int = u.loot.get("hold", 99)
 		if hold < Data.RELAY_HOLD:
-			Art.text(self, "HOLD %d/%d" % [hold, Data.RELAY_HOLD], pos + Vector2(0, -44), 8, Color("53d4e2"), HORIZONTAL_ALIGNMENT_CENTER)
+			put_tag("HOLD %d/%d" % [hold, Data.RELAY_HOLD], pos + Vector2(0, -44), Color("53d4e2"))
 	else:
 		var bf: Dictionary = Data.RELAY_BUFFS[u.loot.buff]
 		var rl: String = "RELAY: " + bf.name
@@ -1514,7 +1514,7 @@ func draw_dog(u: Unit, pos: Vector2, white: bool) -> void:
 	if jd or u.loot.get("temp", false):
 		return
 	if u.loot.get("guard") is Unit and b.t % 60 < 40:
-		Art.text(self, "GUARD", pos + Vector2(0, -30), 8, Color("53d4e2"), HORIZONTAL_ALIGNMENT_CENTER)
+		put_tag("GUARD", pos + Vector2(0, -30), Color("53d4e2"))
 	draw_rect(Rect2(pos.x - 10, pos.y - 25, 20, 4), C_DARK)
 	draw_rect(Rect2(pos.x - 9, pos.y - 24, 18.0 * u.hp / maxf(1, u.max_hp), 2), Color("62d26f"))
 
@@ -1529,9 +1529,9 @@ func draw_slug(u: Unit, pos: Vector2, white: bool) -> void:
 	draw_set_transform(pos, 0, Vector2(-Art.PX, Art.PX))
 	draw_texture_rect_region(tx, Rect2(-32, -40, 64, 40), Rect2(ph * 64, 0, 64, 40), mod)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	Art.text(self, "SV-001", pos + Vector2(0, -102), 8, Color("62d26f"), HORIZONTAL_ALIGNMENT_CENTER)
+	put_tag("SV-001", pos + Vector2(0, -102), Color("62d26f"))
 	# it drives itself: say so, so nobody walks up to it expecting to climb in
-	Art.text(self, "AUTO: NO BOARDING", pos + Vector2(0, -90), 8, Color("9aa2ae"), HORIZONTAL_ALIGNMENT_CENTER)
+	put_tag("AUTO: NO BOARDING", pos + Vector2(0, -90), Color("9aa2ae"))
 
 func draw_wreck(u: Unit, pos: Vector2) -> void:
 	## A burnt-out jeep on its rims. Stripped ones lose the panels and the glint.
@@ -1549,7 +1549,7 @@ func draw_wreck(u: Unit, pos: Vector2) -> void:
 		draw_rect(Rect2(pos.x + 4, pos.y - 11, 8, 2), Color("a8a8a8"))
 		if (b.t + u.id * 23) % 100 < 8:
 			draw_rect(Rect2(pos.x + 6, pos.y - 17, 2, 2), Color("53d4e2"))
-		Art.text(self, "SALVAGE", pos + Vector2(0, -26), 8, Color("53d4e2"), HORIZONTAL_ALIGNMENT_CENTER)
+		put_tag("SALVAGE", pos + Vector2(0, -26), Color("53d4e2"))
 
 # ---------------------------------------------------------------- in-world HUD plates
 func draw_plate(u: Unit) -> void:
@@ -1992,6 +1992,18 @@ func draw_targeting() -> void:
 				acc += sl
 				if acc >= L:
 					break
+			# M10: past the sight the rest of the bullet's path still shows, dim and thin, so a long shot's
+			# end and its bounces can be read. Targets out there get no brackets or damage call: that
+			# stays the sight's job (and what a longer sight buys).
+			var far := 0.0
+			for s2 in tr.segs:
+				var f0 := Vector2(s2[0], s2[1])
+				var f1 := Vector2(s2[2], s2[3])
+				var fl := f0.distance_to(f1)
+				if far + fl > L:
+					var from := f0 if far >= L else f0.lerp(f1, (L - far) / maxf(fl, 0.001))
+					draw_dashed_line(from, f1, Color(1, 0.35, 0.35, 0.22), 1.0, 3.0)
+				far += fl
 			var back := false
 			# the first ricochet always shows, even past the sight, and turns red when it comes back into the squad
 			if tr.pings.size() > 0 and tr.segs.size() > 1:
@@ -2437,7 +2449,7 @@ func draw_texts() -> void:
 		var x: float = (tx.u.x if tx.u != null else tx.x)
 		var y: float = tx.y - tx.t * 0.6
 		var al: float = (70 - tx.t) / 20.0 if tx.t > 50 else 1.0
-		var sz := 16 if tx.big else 8
+		var sz := 16 if tx.big else int(round(8 * b.SettingsScript.text_scale()))  # M14
 		if tx.big and tx.t < 6:
 			y -= (6 - tx.t)
 		# pulled in at the edges, so a soldier at the far left doesn't lose the start of "+1 ENERGY BANKED"
@@ -2462,8 +2474,13 @@ func draw_barks() -> void:
 		Art.text(self, bk.text, Vector2(bx + 7, y - 2), 16, C_DARK, HORIZONTAL_ALIGNMENT_LEFT, 0, true)
 
 func draw_hover(cv: CanvasItem) -> void:
-	var h = b.unit_at_p(b.mouse)
-	if h == null or b.hud_hover or h.kind == "pow" or (b.card_idx >= 0 and b.state == "player"):
+	var h = null if b.hud_hover else b.unit_at_p(b.mouse)
+	if b.pin_unit != null and (b.pin_unit.dead or b.pin_unit.gone or b.state != "player"):
+		b.pin_unit = null
+	var pinned: bool = h == null and b.pin_unit != null
+	if pinned:
+		h = b.pin_unit  # M2: a clicked enemy keeps its box up until the next click
+	if h == null or h.kind == "pow" or (b.card_idx >= 0 and b.state == "player"):
 		return
 	var lines: Array = []
 	if h.team == "enemy":
@@ -2496,6 +2513,8 @@ func draw_hover(cv: CanvasItem) -> void:
 			lines.append("ELITE %s: %s Drops an item." % [Data.ELITES[h.elite].name, Data.ELITES[h.elite].text])
 		for k in h.st:
 			lines.append("%s %d: %s" % [Data.STATUS[k].name, h.st[k], Data.STATUS[k].text])
+		if pinned:
+			lines.append("PINNED: click it again to let go.")
 	elif h.kind == "fuel":
 		lines = ["FUEL TANK", ("Leaking: blows after %d more enemy phase(s)." % h.leak) if h.leak != null else "Shoot it: it leaks and blows in 2 turns.", "Blast it: it goes up now. Blast 84."]
 	elif h.kind == "charge":
@@ -2562,22 +2581,25 @@ func draw_hover(cv: CanvasItem) -> void:
 			if not h.mech.own:
 				lines.append("VEHICLE CARDS: " + Data.vehicle_card_names(h.mech.type))
 	# long notes wrap instead of running off both sides of the screen
+	var ts: float = b.SettingsScript.text_scale()  # M14: LARGE text
+	var fs := int(round(16 * ts))
+	var row := 16.0 * ts
 	var wrapped: Array = []
 	for l in lines:
-		wrapped.append_array(CardView.wrap_text(l, 480, 16))
+		wrapped.append_array(CardView.wrap_text(l, 480, fs))
 	lines = wrapped
 	var w := 0.0
 	for l in lines:
-		w = maxf(w, Art.text_width(l, 16, true))
+		w = maxf(w, Art.text_width(l, fs, true))
 	w += 16
 	var x := clampf(h.x - w / 2, b.cam_x + 4, b.cam_x + Battle.W - w - 4)
-	var y := maxf(46, h.y - h.h - 34 - lines.size() * 16 - 10)
-	var hgt := lines.size() * 16 + 8
+	var y := maxf(46, h.y - h.h - 34 - lines.size() * row - 10)
+	var hgt := lines.size() * row + 8
 	cv.draw_rect(Rect2(x - 1, y - 1, w + 2, hgt + 2), C_DARK)
 	cv.draw_rect(Rect2(x, y, w, hgt), Color(0.1, 0.11, 0.13, 0.94))
 	cv.draw_rect(Rect2(x, y, w, 2), Color("ff4d3d") if h.team == "enemy" else Color("ffb23e"))
 	for i in lines.size():
-		Art.text(cv, lines[i], Vector2(x + 8, y + 18 + i * 16), 16, Color.WHITE if i == 0 else Color("d7cfbb"), HORIZONTAL_ALIGNMENT_LEFT, 0, true)
+		Art.text(cv, lines[i], Vector2(x + 8, y + 2 + row + i * row), fs, Color.WHITE if i == 0 else Color("d7cfbb"), HORIZONTAL_ALIGNMENT_LEFT, 0, true)
 
 # ---------------------------------------------------------------- M1-M7 biomes
 func draw_cart(u: Unit, pos: Vector2, white: bool) -> void:
@@ -2700,9 +2722,9 @@ func draw_dealer(u: Unit, pos: Vector2) -> void:
 	# the stall's words give way to a Jackal standing at the counter; hovering still names him
 	if not word_ok(pos + Vector2(10, 0), false, 80):
 		return
-	Art.text(self, "ARMS DEALER" if left else "SOLD OUT", pos + Vector2(10, -44), 8, Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER)
+	put_tag("ARMS DEALER" if left else "SOLD OUT", pos + Vector2(10, -44), Color("ffd23a"))
 	if left:
-		Art.text(self, "%d ITEMS  WALK UP TO TRADE" % left, pos + Vector2(10, -32), 8, Color("e8dcc2"), HORIZONTAL_ALIGNMENT_CENTER)
+		put_tag("%d ITEMS  WALK UP TO TRADE" % left, pos + Vector2(10, -32), Color("e8dcc2"))
 
 func draw_walks() -> void:
 	## K1: a boardwalk shows its wear: cracks, then a sag, then the FALLS NEXT ROUND warning.

@@ -54,6 +54,12 @@ func paint() -> void:
 	var lines := CardView.wrap_text(cur.text, w - 16, 16)
 	var h := 26.0 + lines.size() * 12
 	var at: Rect2 = cur.at
+	# M14: LARGE text draws the whole box a quarter bigger; w and h below are its size on screen
+	var ts: float = preload("res://scripts/settings.gd").text_scale()
+	var w0 := w
+	var h0 := h
+	w *= ts
+	h *= ts
 	# a word gets it below (above when there is no room); a whole panel row gets it beside, so
 	# the rows under it stay readable
 	var x := clampf(at.position.x + at.size.x / 2 - w / 2, 4, 956 - w)
@@ -65,12 +71,14 @@ func paint() -> void:
 		y = at.position.y - h - 4
 	y = clampf(y, 4, 536 - h)
 	var c: Color = cur.c
-	view.draw_rect(Rect2(x - 1, y - 1, w + 2, h + 2), Color(0.05, 0.035, 0.03, 0.95))
-	view.draw_rect(Rect2(x, y, w, h), Color(0.1, 0.11, 0.13, 0.96))
-	view.draw_rect(Rect2(x, y, w, 2), c)
-	Art.text(view, cur.title, Vector2(x + 8, y + 15), 8, c, HORIZONTAL_ALIGNMENT_LEFT, 1)
+	view.draw_set_transform(Vector2(x, y), 0.0, Vector2(ts, ts))
+	view.draw_rect(Rect2(-1, -1, w0 + 2, h0 + 2), Color(0.05, 0.035, 0.03, 0.95))
+	view.draw_rect(Rect2(0, 0, w0, h0), Color(0.1, 0.11, 0.13, 0.96))
+	view.draw_rect(Rect2(0, 0, w0, 2), c)
+	Art.text(view, cur.title, Vector2(8, 15), 8, c, HORIZONTAL_ALIGNMENT_LEFT, 1)
 	for i in lines.size():
-		Art.text(view, lines[i], Vector2(x + 8, y + 28 + i * 12), 16, Color("e8dcc2"), HORIZONTAL_ALIGNMENT_LEFT, 1, true)
+		Art.text(view, lines[i], Vector2(8, 28 + i * 12), 16, Color("e8dcc2"), HORIZONTAL_ALIGNMENT_LEFT, 1, true)
+	view.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func chips(owner: CanvasItem, syn: Array, pos: Vector2, max_w: float) -> float:
 	## A run of Run.synergies() entries as hoverable words ("DESERT RAT 1/2  DUO SPOTTER VEE"), wrapping

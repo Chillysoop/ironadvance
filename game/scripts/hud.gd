@@ -426,7 +426,13 @@ func pick(kind: String, title: String, sub: String, opts: Array, who = null) -> 
 	var n := opts.size()
 	var cw := 132.0
 	var gap := 18.0
+	if n >= 4 and who != null:
+		# M9: a fourth option (TRIM A CARD) has to fit between the soldier's figure and the NOW panel
+		cw = 120.0
+		gap = 8.0
 	var x0 := 480 - (n * cw + (n - 1) * gap) / 2.0 + (40 if who != null else 0)
+	if n >= 4 and who != null:
+		x0 = 236.0
 	for i in n:
 		var o: Dictionary = opts[i]
 		var cv := CardView.new()
@@ -528,11 +534,17 @@ func pick_grid(kind: String, title: String, sub: String, opts: Array, who = null
 	modal.add_child(bg)
 	var cw := 84.0
 	var per_row := 8
+	var ch := 116.0
+	var pitch := 128.0
+	if opts.size() > 24:
+		# a big deck: ten smaller cards a row, four rows
+		cw = 68.0; per_row = 10; ch = 82.0; pitch = 87.0
+	var gx := 480.0 - (per_row * (cw + 6) - 6) / 2.0 + 26.0
 	for i in opts.size():
 		var cv := CardView.new()
 		cv.opt = opts[i]
-		cv.size = Vector2(cw, 116)
-		cv.position = Vector2(150 + (i % per_row) * (cw + 6), 156 + (i / per_row) * 128)
+		cv.size = Vector2(cw, ch)
+		cv.position = Vector2(gx + (i % per_row) * (cw + 6), 156 + (i / per_row) * pitch)
 		if opts[i].get("label", "") != "":
 			cv.label_top = opts[i].label
 		var idx := i
@@ -1432,7 +1444,7 @@ class Overlay extends Control:
 			else:
 				draw_rect(Rect2(bx + 1, by + 1, 16, 12), Color("2b2f35"))
 		# C1 momentum: three purple pips, the third card played this turn refunds an energy
-		var mom := u.played % Data.MOMENTUM
+		var mom := u.mom_n % Data.MOMENTUM
 		for i in Data.MOMENTUM:
 			var px := r.end.x + 3
 			var py := r.position.y + 14 + i * 10
@@ -1798,10 +1810,12 @@ class Overlay extends Control:
 			if a <= 0.01:
 				continue
 			# wrapped short of the push zone label and the bounty board on the right
-			var wl: Array = CardView.wrap_text(b.log_lines[i], 540, 16)
+			var lts: float = preload("res://scripts/settings.gd").text_scale()  # M14: LARGE text
+			var lsz := int(round(16 * lts))
+			var wl: Array = CardView.wrap_text(b.log_lines[i], 540, lsz)
 			for k in wl.size():
-				Art.text(self, ("  " if k > 0 else "") + wl[k], Vector2(10, ly), 16, Color(0.91, 0.86, 0.76, a), HORIZONTAL_ALIGNMENT_LEFT, 2, true)
-				ly += 14
+				Art.text(self, ("  " if k > 0 else "") + wl[k], Vector2(10, ly + (lsz - 16) * 0.5), lsz, Color(0.91, 0.86, 0.76, a), HORIZONTAL_ALIGNMENT_LEFT, 2, true)
+				ly += 14 * lts
 		draw_action_panel(b)
 		# U1 kill feed, top right: KILLER [HOW] VICTIM, sliding in, with a flashing stamp for the good ones
 		var fy := maxf(50.0, draw_bounties(b, draw_synergies(b, draw_lesson(b) + 8 if b.in_lesson() else 40.0)) + 12)
