@@ -886,7 +886,7 @@ func enemy_act(e: Unit) -> void:
 	# only rank-and-file shooters run for a pad: the follow-up below is a plain rifle shot, and a
 	# Flametrooper's or Di-Cokka's single dmg number isn't a rifle's [min, max] (it crashed the shot)
 	var grabs: bool = not e.hold and E.get("speed", 0) > 0 and not E.get("static", false) and E.get("dmg") is Array
-	var pad = bt.pad_in_reach(e, E.get("speed", 0)) if grabs else null
+	var pad = bt.pad_in_reach(e, E.get("speed", 0)) if grabs and bt.round_n > 1 else null  # M13: not before the squad has had a turn
 	if pad != null:
 		# a bonus is up within reach: grab it, then shoot if there is a shot
 		bt.float_text(e, "GRAB IT!", Color("ff7a3d"))
