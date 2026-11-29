@@ -418,7 +418,7 @@ func enemy_phase() -> void:
 		f.leak -= 1
 		if f.leak <= 0:
 			f.primed = true
-			var mul := 2.0 if f.leak_by != null and f.leak_by.perk("chain") else 1.0
+			var mul := bt.barrel_mul(f.leak_by)
 			bt.booms.append({"t": 6, "x": f.x, "y": f.y - 15, "r": 84.0, "dmg": int(20 * mul), "owner": f.leak_by, "barrel": f})
 			bt.banner("FUEL TANK!", Color("ff7a3d"))
 			await bt.until(bt.settled)

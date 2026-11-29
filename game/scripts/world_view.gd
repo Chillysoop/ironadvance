@@ -746,9 +746,14 @@ func word_ok(pos: Vector2, sel_too := true, reach := 40.0) -> bool:
 		return false
 	return not b.units.any(func(e): return e.kind in ["enemy", "pow"] and not e.dead and not e.gone and absf(e.x - pos.x) < reach and absf(e.y - pos.y) < 60)
 
+const HUD_COL_X := 826.0  # left edge of the battle HUD's button column
+const HUD_COL_Y := 470.0  # and its top
+
 func note_x(m: Vector2, w: float) -> float:
 	## Left edge of a note beside the cursor: to its right, or to its left near the right edge of the view.
-	return m.x + 8 if m.x + 8 + w < b.cam_x + Battle.W - 2 else m.x - 8 - w
+	## Low on the screen the right edge is the HUD's button column (UNDO, SWAP, belt), which covered the note.
+	var edge: float = b.cam_x + (Battle.W - 2.0 if m.y < HUD_COL_Y - 40.0 else HUD_COL_X)
+	return m.x + 8 if m.x + 8 + w < edge else m.x - 8 - w
 
 func draw_wheel(c: Vector2) -> void:
 	## O4: the hijack mark over a parked Jackal vehicle, an amber steering wheel
@@ -2458,7 +2463,7 @@ func draw_barks() -> void:
 
 func draw_hover(cv: CanvasItem) -> void:
 	var h = b.unit_at_p(b.mouse)
-	if h == null or h.kind == "pow" or (b.card_idx >= 0 and b.state == "player"):
+	if h == null or b.hud_hover or h.kind == "pow" or (b.card_idx >= 0 and b.state == "player"):
 		return
 	var lines: Array = []
 	if h.team == "enemy":

@@ -908,6 +908,8 @@ func run() -> void:
 			await bossbot()
 		"kpicks":
 			await kpicks()
+		"deepfix":
+			await deepfix()
 		"newplayer8":
 			await newplayer8()
 		"campsweep":
@@ -5870,6 +5872,61 @@ func playtest() -> void:
 						x.hp = Run.eff_max_hp(x)
 			bot_shop()
 
+func deepfix() -> void:
+	## Deep playtest (2026-11-28): abilities that were listed but had no code behind them, the stale
+	## hover tip, the aim note under the button column.
+	Run.meta["draft"] = ["moss", "hex", "vee", "rook"]
+	Run.meta["tips_off"] = true
+	Run.leave_campaign()
+	Run.new_run()
+	Run.first_run = false
+	# Double Down: the standing order never granted its extra pick
+	check(Run.extra_picks == 0, "a fresh run has no extra level-up pick")
+	var d: Control = preload("res://scripts/debrief.gd").new()
+	d.pick_command("doubledown")
+	check(Run.has_cmd("doubledown") and Run.extra_picks == 1, "Double Down gives the next level-up a second pick (%d)" % Run.extra_picks)
+	d.free()
+	var lv := Run.make_level("desert", 0)
+	lv["event"] = ""; lv["encounter"] = ""
+	lv.erase("remix"); lv.erase("rare"); lv.erase("road")
+	Run.level = lv
+	var b: Battle = main.start_battle(0, lv)
+	b.autopick = 0
+	await until(func(): return b.state == "player" and not b.busy)
+	var u: Unit = b.sel
+	# Demo Expert (Finch) and Chain Reaction (Vee) share the barrel multiplier
+	check(is_equal_approx(b.barrel_mul(u), 1.0) and is_equal_approx(b.barrel_mul(null), 1.0), "a plain soldier's barrels hit as normal")
+	u.s.perks.append("demoexpert")
+	check(is_equal_approx(b.barrel_mul(u), 2.0), "Demo Expert: barrels and fuel tanks hit twice as hard")
+	u.s.perks.erase("demoexpert")
+	var foes: Array = b.units.filter(func(e): return e.team == "enemy" and not e.dead and b.faction(e) == "jackal" and not b.is_boss(e))
+	check(foes.size() >= 3, "the level has Jackals to test on (%d)" % foes.size())
+	if foes.size() >= 3:
+		# Booby Trap: Finch's kills explode
+		var n0 := b.booms.size()
+		b.damage(foes[0], 999, u)
+		check(b.booms.size() == n0, "no perk: a kill leaves no charge")
+		u.s.perks.append("boobytrap")
+		b.damage(foes[1], 999, u)
+		var bm: Array = b.booms.filter(func(q): return is_equal_approx(q.r, 30.0) and q.dmg == 8 and q.owner == u)
+		check(foes[1].dead and bm.size() == 1, "Booby Trap: the Jackal Finch kills blows up, blast 30 for 8 (%d)" % bm.size())
+		u.s.perks.erase("boobytrap")
+		await until(func(): return b.settled())
+		# Shinobi Garb: a kill makes Kage PREDATOR
+		check(not u.dead and not u.has_st("cloak"), "no keystone: a kill doesn't cloak")
+		u.gb["ks_shinobi"] = 1
+		var s0: int = b.stats.scrip
+		foes[2].fl["ace"] = true
+		b.damage(foes[2], 999, u)
+		check(u.has_st("cloak"), "Shinobi Garb: the kill makes its wearer PREDATOR")
+		check(b.stats.scrip >= s0 + Data.ACE_PAY, "the Ace's pay is counted in the mission's scrip (%d)" % (b.stats.scrip - s0))
+		u.gb.erase("ks_shinobi")
+	# the aim note flips to the cursor's left before it runs under the HUD's button column
+	var v = b.view
+	check(v.note_x(Vector2(b.cam_x + 700, 200), 150) > b.cam_x + 700, "high on the screen the aim note sits right of the cursor")
+	check(v.note_x(Vector2(b.cam_x + 700, 440), 150) < b.cam_x + 700, "down by the buttons it flips left of the cursor")
+	check(not b.live_mouse and not b.hud_hover, "tests keep placing the cursor themselves")
+	main.clear()
 func newplayer8() -> void:
 	## New-player playtest 8 (2026-11-28) fixes: DONE stamp, JET vs hint strip, coach after boot camp,
 	## shop "suits" faces, supply drop FOUND, pinned fire team label.
@@ -12416,6 +12473,11 @@ func bossframe_test() -> void:
 		if s != tg:
 			ground_unit(b, s, fl.x - 400, fl.y - 60)
 	ground_unit(b, tg, fl.x, fl.y - 30)
+	# the Boar's first two turns can leave the target on a few HP with armor or a
+	# shield up; reset so this check measures the heavy shell alone
+	tg.hp = tg.max_hp
+	tg.armor = 0
+	tg.shield = false
 	var hp0: int = tg.hp
 	b.slow = {}
 	await run_turn.call()
