@@ -51,17 +51,17 @@ const GUNS := {
 # "up" holds the changes the first tier-up of a card gets; later tiers scale it further.
 const CARDS := {
 	"rifle": {"name": "Rifle Shot", "type": "AIM", "cost": 1, "dmg": [6, 8], "range": FULL_RANGE, "gun": "rifle", "bounce": 1, "sway": 0.035, "text": "Ricochets once.", "rarity": 0, "up": {"dmg": [8, 10]}},
-	"burst": {"name": "Burst Fire", "type": "AIM", "cost": 2, "dmg": [4, 5], "shots": 3, "range": FULL_RANGE, "gun": "smg", "bounce": 1, "sway": 0.05, "spread": 0.06, "text": "Three rounds. Recoil spreads them.", "rarity": 1, "up": {"shots": 4}},
+	"burst": {"name": "Burst Fire", "type": "AIM", "cost": 2, "dmg": [5, 7], "shots": 3, "range": FULL_RANGE, "gun": "smg", "bounce": 1, "sway": 0.05, "spread": 0.04, "text": "Three rounds. Recoil spreads them.", "rarity": 1, "up": {"shots": 4}},
 	"pistol": {"name": "Sidearm", "type": "AIM", "cost": 1, "dmg": [4, 5], "range": FULL_RANGE, "gun": "pistol", "bounce": 2, "sway": 0.022, "text": "Steady. Ricochets twice.", "rarity": 0, "up": {"dmg": [5, 7], "bounce": 3}},
 	"snipe": {"name": "Long Shot", "type": "AIM", "cost": 2, "dmg": [14, 18], "range": FULL_RANGE, "gun": "sniper", "bounce": 1, "sway": 0.007, "pierce": true, "still": true, "chip": 5, "text": "Pierces bodies. Sways 4x if you moved.", "rarity": 2, "up": {"dmg": [17, 22]}},
 	"shotgun": {"name": "Shotgun", "type": "AIM", "cost": 1, "dmg": [3, 4], "pellets": 6, "range": FULL_RANGE, "gun": "shotgun", "bounce": 0, "sway": 0.02, "spread": 0.16, "knock": 5, "text": "Six pellets that fan out. Launches targets.", "rarity": 1, "up": {"pellets": 8}},
 	"hmg": {"name": "Heavy MG", "type": "AIM", "cost": 1, "dmg": [3, 3], "shots": 5, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.06, "spread": 0.07, "text": "Five rounds of spray. Shreds wood.", "rarity": 2, "up": {"shots": 7}},
 	"frag": {"name": "Frag Grenade", "type": "ARC", "cost": 1, "radius": 36, "dmg": 11, "fuse": 150, "bounce": true, "wind": 1.0, "text": "Bounces. 2.5s fuse.", "rarity": 0, "up": {"dmg": 14, "radius": 42}},
-	"clusterfrag": {"name": "Cluster Frag", "type": "ARC", "cost": 2, "radius": 30, "dmg": 9, "fuse": 120, "bounce": true, "wind": 1.0, "cluster": 3, "text": "Bursts into three bouncing bomblets.", "rarity": 2, "up": {"cluster": 5}},
+	"clusterfrag": {"name": "Cluster Frag", "type": "ARC", "cost": 2, "radius": 30, "dmg": 11, "fuse": 120, "bounce": true, "wind": 1.0, "cluster": 3, "text": "Bursts into three bouncing bomblets.", "rarity": 2, "up": {"cluster": 5}},
 	"mortar": {"name": "Mortar Shell", "type": "ARC", "cost": 2, "radius": 50, "dmg": 15, "wind": 1.6, "text": "Explodes on impact. Heavy wind drift.", "rarity": 1, "up": {"dmg": 19, "radius": 58}},
 	"smoke": {"name": "Smoke Can", "type": "ARC", "cost": 1, "smoke": true, "srad": 64.0, "sturns": 2, "wind": 1.0, "text": "Enemies cannot see through it.", "rarity": 1, "up": {"srad": 92.0, "sturns": 3}},
 	"beacon": {"name": "Airstrike Beacon", "type": "ARC", "cost": 3, "beacon": true, "wind": 0.6, "text": "Bombs hit around it at the start of the enemy phase.", "bombs": 3, "rarity": 2, "up": {"bombs": 5}},
-	"bazooka": {"name": "Bazooka", "type": "LINE", "cost": 2, "radius": 34, "dmg": 13, "speed": 10.0, "text": "Straight rocket. Big knockback.", "rarity": 1, "up": {"dmg": 17, "radius": 40}},
+	"bazooka": {"name": "Bazooka", "type": "LINE", "cost": 2, "radius": 34, "dmg": 17, "speed": 10.0, "text": "Straight rocket. Big knockback.", "rarity": 1, "up": {"dmg": 21, "radius": 40}},
 	"rocket": {"name": "Rocket Pod", "type": "LINE", "cost": 2, "radius": 24, "dmg": 8, "speed": 11.0, "count": 3, "text": "Three rockets in a spread.", "rarity": 2, "up": {"count": 4}},
 	"grapple": {"name": "Grapple Hook", "type": "LINE", "cost": 1, "grapple": true, "range": 280, "text": "Zip onto a ledge or roof in reach.", "rarity": 1, "up": {"range": 400}},
 	# every soldier carries Hop: it is handed out each turn and never sits in a deck
@@ -283,7 +283,8 @@ static func vehicle_move(type: String) -> String:
 static func vehicle_card_names(type: String) -> String:
 	return ", ".join(VEHICLES[type].cards.map(func(k): return CARDS[k].name.to_upper()))
 # ---------------------------------------------------------------- combos (C1, C3, C5, C6)
-const MOMENTUM := 3          # every 3rd card a soldier plays in a turn refunds 1 energy
+const MOMENTUM := 3          # every 3rd card a soldier plays in a turn refunds 1 energy (the sidearm doesn't count)
+const SIGINT_DMG := 3
 const STATUS := {
 	"burn": {"name": "BURNING", "short": "BURN", "c": Color("ff7a3d"), "text": "3 damage a turn. Spreads to bodies on wood and chars the wood."},
 	"toxic": {"name": "TOXIC", "short": "TOX", "c": Color("9be34a"), "text": "2 damage a turn, armor does not help."},
@@ -1195,7 +1196,7 @@ const INTEL := {
 const RELAY_BUFFS := {
 	"hand": {"name": "SIGNAL BOOST", "text": "+1 card in hand for the squad this mission."},
 	"luck": {"name": "INTERCEPT", "text": "+2 Luck this mission."},
-	"intel": {"name": "SIGINT", "text": "Enemy intents always shown this mission."},
+	"intel": {"name": "SIGINT", "text": "The first hit on each enemy deals +3 this mission."},
 }
 const RELAY_HOLD := 3  # O4: end this many turns on a relay to lock it; waves come in while you hold
 
@@ -1263,6 +1264,9 @@ const GEAR := [
 ]
 
 const XP_LEVELS := [0, 14, 34, 60, 92, 130, 175, 230]
+const TRIM_LEVEL := 9      # level-ups from here on also offer TRIM A CARD (M9)
+const XP_STEP := 60       # XP per level past the table...
+const XP_STEP_GROW := 15  # ...plus this much more for each level after that (M8)
 
 const ETYPES := {
 	"grunt": {"name": "Jackal Rifleman", "hp": 12, "dmg": [3, 5], "range": 460, "speed": 120, "prefer": 240, "nade": 0.35, "score": 100, "w": 16, "h": 34, "note": "Advances, vaults low walls, and lobs a grenade when it has no shot."},

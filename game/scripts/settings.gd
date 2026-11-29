@@ -5,8 +5,13 @@ extends Control
 signal closed
 
 const PixButton := preload("res://scripts/hud.gd").PixButton
-const DEFAULTS := {"master": 8, "music": 7, "sfx": 8, "fullscreen": false, "shake": 100, "keywords": true, "slowmo": true}
-const SHAKES := [0, 50, 100]
+const DEFAULTS := {"master": 8, "music": 7, "sfx": 8, "fullscreen": false, "shake": 100, "keywords": true, "slowmo": true, "speed": 100, "text": 100}
+# rows of three (or two) labelled values: [values, labels]
+const CHOICES := {
+	"shake": [[0, 50, 100], ["OFF", "LOW", "FULL"]],
+	"speed": [[100, 150, 200], ["1X", "1.5X", "2X"]],   # M3
+	"text": [[100, 125], ["NORMAL", "LARGE"]],          # M14
+}
 
 # [key, label, kind]; blood and tips keep the meta keys they always had
 const ROWS := [
@@ -14,14 +19,16 @@ const ROWS := [
 	["music", "MUSIC VOLUME", "vol"],
 	["sfx", "EFFECTS VOLUME", "vol"],
 	["fullscreen", "FULLSCREEN", "toggle"],
-	["shake", "SCREEN SHAKE", "shake"],
+	["shake", "SCREEN SHAKE", "choice"],
+	["speed", "GAME SPEED", "choice"],
+	["text", "TEXT SIZE", "choice"],
 	["slowmo", "OVERWATCH SLOW-MO", "toggle"],
 	["tips", "NEW-PLAYER TIPS", "toggle"],
 	["keywords", "KEYWORD BUBBLES", "toggle"],
 	["blood", "BLOOD AND ICHOR", "toggle"],
 ]
 const ROW_Y := 146.0
-const ROW_H := 35.0
+const ROW_H := 30.0
 
 static func get_value(k: String):
 	if k == "tips":
@@ -41,6 +48,14 @@ static func set_value(k: String, v) -> void:
 		Run.meta["settings"] = st
 	Run.save_meta()
 	apply()
+
+static func game_speed() -> float:
+	## M3: how fast walks, enemy turns and the waits between actions play (aiming is never sped up).
+	return clampf(float(get_value("speed")) / 100.0, 1.0, 2.0)
+
+static func text_scale() -> float:
+	## M14: LARGE draws the reading text (tooltips, keyword bubbles, the log, the hovered card) a quarter bigger.
+	return clampf(float(get_value("text")) / 100.0, 1.0, 1.25)
 
 static func shake_mul() -> float:
 	return float(get_value("shake")) / 100.0
@@ -83,16 +98,18 @@ func build() -> void:
 		var y := ROW_Y + r * ROW_H
 		match ROWS[r][2]:
 			"vol":
-				button("-", Vector2(560, y), Vector2(36, 28), func(): step(k, -1))
-				button("+", Vector2(724, y), Vector2(36, 28), func(): step(k, 1))
+				button("-", Vector2(560, y), Vector2(36, 26), func(): step(k, -1))
+				button("+", Vector2(724, y), Vector2(36, 26), func(): step(k, 1))
 			"toggle":
 				var on: bool = get_value(k)
-				button("ON" if on else "OFF", Vector2(560, y), Vector2(200, 28), func(): set_value(k, not get_value(k)); click(), Color("62d26f") if on else Color("6c7480"))
-			"shake":
+				button("ON" if on else "OFF", Vector2(560, y), Vector2(200, 26), func(): set_value(k, not get_value(k)); click(), Color("62d26f") if on else Color("6c7480"))
+			"choice":
 				var cur := int(get_value(k))
-				for j in SHAKES.size():
-					var amt: int = SHAKES[j]
-					button(["OFF", "LOW", "FULL"][j], Vector2(560 + j * 68, y), Vector2(64, 28), func(): set_value(k, amt); click(), Color("62d26f") if cur == amt else Color("6c7480"))
+				var vals: Array = CHOICES[k][0]
+				var bw := (200.0 - (vals.size() - 1) * 4.0) / vals.size()
+				for j in vals.size():
+					var amt: int = vals[j]
+					button(CHOICES[k][1][j], Vector2(560 + j * (bw + 4), y), Vector2(bw, 26), func(): set_value(k, amt); click(), Color("62d26f") if cur == amt else Color("6c7480"))
 	button("BACK", Vector2(360, ROW_Y + ROWS.size() * ROW_H + 12), Vector2(240, 36), close, Color("9aa2ae"))
 
 func button(t: String, pos: Vector2, sz: Vector2, cb: Callable, col := Color("53d4e2")) -> void:
@@ -143,4 +160,4 @@ func _draw() -> void:
 			# ten pips between the - and + buttons
 			for p in 10:
 				var on := p < v
-				draw_rect(Rect2(604 + p * 12, y + 4, 10, 20), Color("ffb23e") if on else Color("3a3f47"))
+				draw_rect(Rect2(604 + p * 12, y + 4, 10, 18), Color("ffb23e") if on else Color("3a3f47"))

@@ -68,11 +68,13 @@ func _process(_d: float) -> void:
 	if hand_mode:
 		# cards you can't pay for sink and grey out so the playable ones stand up
 		# a hovered card rises all the way even when you can't play it, so its text can be read
-		var target := -60.0 if hover or selected else (14.0 if disabled else 0.0)
-		if hover and peek > 0.0:
-			target = -size.y + 70.0  # D5: in a crowded hand the hovered card comes fully clear
-		if selected:
-			target = -64.0
+		# M11: a hovered or armed card rises until its whole face is above the bottom edge
+		var clear := -(base_y + size.y - 538.0)
+		var target := clear if hover or selected else (14.0 if disabled else 0.0)
+		# M14: with LARGE text the hovered card also grows a quarter, from its bottom edge
+		var ts: float = preload("res://scripts/settings.gd").text_scale() if hover and not ghost else 1.0
+		pivot_offset = Vector2(size.x / 2.0, size.y)
+		scale = scale.lerp(Vector2(ts, ts), 0.3) if absf(scale.x - ts) > 0.01 else Vector2(ts, ts)
 		if ghost:
 			target = 0.0 if selected else 30.0
 		lift = lerpf(lift, target, 0.3)
@@ -581,9 +583,12 @@ class CardTip extends Control:
 			boxes.append({"y": y, "h": h, "title": kw.name, "lines": lines, "c": Color("7fb2ff")})
 			y += h + GAP
 		size = Vector2(W, maxf(1.0, y - GAP))
+		var ts: float = preload("res://scripts/settings.gd").text_scale()
+		scale = Vector2(ts, ts)  # M14: LARGE text
 	func place(card: Rect2) -> void:
-		var x := card.end.x + 6 if card.end.x + 6 + W <= 956 else card.position.x - 6 - W
-		position = Vector2(clampf(x, 4, 956 - W), clampf(card.position.y, 4, maxf(4.0, 536 - size.y)))
+		var w := W * scale.x
+		var x := card.end.x + 6 if card.end.x + 6 + w <= 956 else card.position.x - 6 - w
+		position = Vector2(clampf(x, 4, 956 - w), clampf(card.position.y, 4, maxf(4.0, 536 - size.y * scale.y)))
 	func _draw() -> void:
 		for b in boxes:
 			var r := Rect2(0, b.y, W, b.h)
