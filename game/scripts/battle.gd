@@ -973,10 +973,20 @@ func pick(a: Array):
 # ---------------------------------------------------------------- fx
 func float_text(u: Unit, text: String, c := Color.WHITE, big := false) -> void:
 	var n := texts.filter(func(tx): return tx.u == u and tx.t < 20).size()
-	texts.append({"u": u, "x": u.x, "y": clear_text_y(u.x, u.y - u.h - 10 - n * 14, text), "text": text, "c": c, "big": big, "t": 0})
+	texts.append({"u": u, "x": u.x, "y": clear_text_y(u.x, u.y - u.h - 10 - n * 14, text), "text": text, "c": c, "big": big, "t": -banner_wait(big)})
 
 func float_at(x: float, y: float, text: String, c := Color.WHITE, big := false) -> void:
-	texts.append({"u": null, "x": x, "y": clear_text_y(x, y, text), "text": text, "c": c, "big": big, "t": 0})
+	texts.append({"u": null, "x": x, "y": clear_text_y(x, y, text), "text": text, "c": c, "big": big, "t": -banner_wait(big)})
+
+func banner_wait(big: bool) -> int:
+	## L7: big callouts (OVERKILL, HEADSHOT, LEVEL UP) from an overwatch shot wait for the
+	## ENEMY PHASE banner to slide out, so the two don't land on each other.
+	if not big:
+		return 0
+	for bn in banners:
+		if bn.text == "ENEMY PHASE":
+			return maxi(0, int(bn.dur) - int(bn.t))
+	return 0
 
 func clear_text_y(x: float, y: float, text: String) -> float:
 	## Lift a new floating text above any young one it would land on, so a big chain
@@ -4281,13 +4291,17 @@ func supply_drop(title: String, for_unit) -> void:
 		var o: Dictionary
 		if i == 2 and randf() < 0.35:
 			var it := Run.roll_item()
-			o = Run.item_opt(it, "")
+			o = Run.item_opt(it, "GEAR: equip or stash" if for_unit != null else "")
 		else:
 			o = {"kind": "card", "key": pool[i], "tier": Run.roll_card_tier(pool[i])}
 		if for_unit != null:
 			o["u"] = for_unit
 		opts.append(o)
-	var sub := ("%s freed them. Pick one card for %s's deck." % [for_unit.def.name, for_unit.def.name]) if for_unit != null else "Pick one, then pick who gets it."
+	var sub := "Pick one, then pick who gets it."
+	if for_unit != null:
+		# L8: say "card" only when every option really is a card
+		var any_gear := opts.any(func(x): return x.kind == "item")
+		sub = ("%s freed them. Pick one for %s." % [for_unit.def.name, for_unit.def.name]) if any_gear else ("%s freed them. Pick one card for %s's deck." % [for_unit.def.name, for_unit.def.name])
 	var ch := await ask("supply", title, sub, opts)
 	if ch >= 0 and opts[ch].kind == "item" and not opts[ch].has("u") and autopick < 0 and hud != null:
 		# the gear panel has the squad tabs, so it picks who gets the item itself
@@ -5927,8 +5941,21 @@ func world_click(p: Vector2) -> void:
 		var L = ladder_at(p)
 		if L != null and plan_climb(u, L) != null:
 			do_climb(u, L)
-		else:
+		elif not sky_click(u, p):
 			do_move(u, p.x)
+
+func sky_click(u: Unit, p: Vector2) -> bool:
+	## L5: a click high in the empty sky (say, closing a box that already went away) is not
+	## a walk order. "High" is more than three soldiers over both the ground there and the soldier.
+	var top := T.ground_at(p.x)
+	var y := 0.0
+	while y < top:
+		if T.solid(p.x, y):
+			top = y
+			break
+		y += 4.0
+	var reach := u.h * 3.0
+	return p.y < top - reach and p.y < u.y - reach
 
 func next_unit() -> void:
 	## NEXT: jump to the next soldier who can still act; with nobody left, it ends the turn.

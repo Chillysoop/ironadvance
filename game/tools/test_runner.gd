@@ -833,6 +833,8 @@ func run() -> void:
 			await newplayer8()
 		"mpicks":
 			await mpicks()
+		"lpicks":
+			await lpicks()
 		"campsweep":
 			await campsweep()
 		"bcalls":

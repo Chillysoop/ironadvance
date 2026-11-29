@@ -623,7 +623,7 @@ func draw_pad(u: Unit, pos: Vector2) -> void:
 		draw_rect(Rect2(pos.x - 6, pos.y - 26, 12, 22), Color(B.c, a * 0.25))
 		draw_rect(Rect2(pos.x - 6, pos.y - 26, 12, 12), Color(B.c, a), false, 1.0)
 		Art.text(self, B.glyph, Vector2(pos.x + 1, pos.y - 16), 8, Color(B.c, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 0)
-		var cd: String = "%s IN %d" % [B.name, L.t]
+		var cd: String = "BONUS: %s IN %d" % [B.name, L.t]  # L6: say what the pad is
 		# wider than the pad itself, so it clears a Jackal's tags across its whole width
 		if word_ok(pos, false, Art.text_width(cd, 8) / 2.0 + 16) and not stood_on(pos):
 			put_tag(cd, Vector2(pos.x, pos.y - 30), Color(B.c, 0.85))
@@ -2440,6 +2440,8 @@ func draw_reticle(p: Vector2, col: Color) -> void:
 func draw_texts() -> void:
 	var seen := {}
 	for tx in b.texts:
+		if tx.t < 0:
+			continue  # L7: still waiting for a banner to clear
 		if cine:
 			# trailer: the big callouts and the damage numbers, once each, not every BONK and perk bark
 			var num: bool = tx.text.is_valid_int() or (tx.text.begins_with("-") and tx.text.substr(1).is_valid_int())
@@ -2473,6 +2475,17 @@ func draw_barks() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(x - 4, y + 4), Vector2(x + 4, y + 4), Vector2(x, y + 10)]), Color("efe7d2"))
 		Art.text(self, bk.text, Vector2(bx + 7, y - 2), 16, C_DARK, HORIZONTAL_ALIGNMENT_LEFT, 0, true)
 
+func pad_tag_at(m: Vector2):
+	## L6: a bonus pad whose floating tag (or bonus box) is under the mouse.
+	for p in b.pads:
+		if p == null or not is_instance_valid(p) or p.dead or p.gone:
+			continue
+		var B: Dictionary = Data.BONUSES[b.pad_bonus(p)]
+		var hw := Art.text_width("BONUS: %s IN 9" % B.name, 8) / 2.0 + 4
+		if Rect2(p.x - hw, p.y - 44, hw * 2, 44).has_point(m):
+			return p
+	return null
+
 func draw_hover(cv: CanvasItem) -> void:
 	var h = null if b.hud_hover else b.unit_at_p(b.mouse)
 	if b.pin_unit != null and (b.pin_unit.dead or b.pin_unit.gone or b.state != "player"):
@@ -2480,6 +2493,8 @@ func draw_hover(cv: CanvasItem) -> void:
 	var pinned: bool = h == null and b.pin_unit != null
 	if pinned:
 		h = b.pin_unit  # M2: a clicked enemy keeps its box up until the next click
+	if h == null and not b.hud_hover:
+		h = pad_tag_at(b.mouse)  # L6: the pad's whole tag explains it, not just the small plate
 	if h == null or h.kind == "pow" or (b.card_idx >= 0 and b.state == "player"):
 		return
 	var lines: Array = []

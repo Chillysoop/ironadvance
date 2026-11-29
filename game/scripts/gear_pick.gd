@@ -287,12 +287,36 @@ func draw_middle(u, fr: Dictionary) -> void:
 		lines = ArmoryRef().equip_changes(u.s, it, slot).filter(func(l): return not String(l[0]).ends_with("goes to the stash."))
 		if lines.is_empty():
 			lines = [["Same stats, different item.", true]]
+		var kl := keystone_line(u, it)
+		if not kl.is_empty():
+			lines.insert(0, kl)
 	for l in lines.slice(0, 7):
+		var lc := Color("62d26f") if l[1] else Color("ff7a6a")
+		if l.size() > 2:
+			lc = l[2]
 		for w in CardView.wrap_text(String(l[0]), 300, 16):
 			if y > PANEL.end.y - 12:
 				break
-			Art.text(self, w, Vector2(274, y), 16, Color("62d26f") if l[1] else Color("ff7a6a"), HORIZONTAL_ALIGNMENT_LEFT, 1, true)
+			Art.text(self, w, Vector2(274, y), 16, lc, HORIZONTAL_ALIGNMENT_LEFT, 1, true)
 			y += 12
+
+static func keystone_line(u, item) -> Array:
+	## L9: the item's KEYSTONE in WHAT CHANGES. Purple when it's made for this soldier's
+	## class, greyed with who it's made for when it isn't.
+	if item == null or not Data.ITEMS.has(item.id):
+		return []
+	var d: Dictionary = Data.ITEMS[item.id]
+	var key: String = d.get("keystone", "")
+	if key == "" or u == null:
+		return []
+	var mine: bool = u.def.key == key
+	if mine:
+		return [String(d.text), true, Color("e0b0ff")]
+	var who := key.to_upper()
+	for sd in Data.SQUAD_DEFS:
+		if sd.key == key:
+			who = sd.name
+	return ["%s (made for %s)" % [d.text, who], true, Color("6c7480")]
 
 func ArmoryRef():
 	return load("res://scripts/armory.gd")

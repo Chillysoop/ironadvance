@@ -981,7 +981,7 @@ class Screen extends Control:
 		var ver := FileAccess.get_file_as_string("res://version.txt").strip_edges()
 		Art.text(self, "BUILD " + (ver if ver != "" else "DEV"), Vector2(950, 530), 8, Color("6c7480"), HORIZONTAL_ALIGNMENT_RIGHT)
 		if t % 60 < 40:
-			Art.text(self, "4 SOLDIERS  1 IRON BOAR TOO MANY", Vector2(480, 528), 8, Color("e8dcc2"), HORIZONTAL_ALIGNMENT_CENTER)
+			Art.text(self, "4 SOLDIERS  A WAR FULL OF BOSSES", Vector2(480, 528), 8, Color("e8dcc2"), HORIZONTAL_ALIGNMENT_CENTER)
 	func draw_brief() -> void:
 		var m: Dictionary = Run.current_mission()
 		var head := "FINALE" if m.get("finale", false) else ("LEVEL %d OF %d" % [Run.mission + 1, Data.LEVELS.size()] if m.has("biome") else "MISSION %d" % (Run.mission + 1))
@@ -999,7 +999,13 @@ class Screen extends Control:
 			Art.text(self, line, Vector2(480, y), 16, Color("e8dcc2"), HORIZONTAL_ALIGNMENT_CENTER, 2, true)
 			y += 16
 		y += 4  # room between the last line of the brief and the GOOD FOR / ROUGH ON line
-		if jb == "push":
+		var first := first_brief()
+		if first:
+			# L4: the very first briefing keeps to what a new player can use: who the boss is and the pay
+			var bk0: Dictionary = Data.BOAR_KITS.get(m.get("boar_kit", ""), Data.BOAR_KITS.standard)
+			var ln := ("BOSS: %s, %s" % [bk0.name, bk0.short]) if jb == "push" else "%s: %s   PAYS +%d SCRIP" % [Data.JOBS[jb].name, Data.JOBS[jb].goal, Data.JOB_PAY]
+			Art.text(self, ln, Vector2(480, y + 14), 8, Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER)
+		elif jb == "push":
 			var bk: Dictionary = Data.BOAR_KITS.get(m.get("boar_kit", ""), Data.BOAR_KITS.standard)
 			if m.get("boar_kit", "standard") in ["standard", ""]:
 				Art.text(self, "%s HP %d   ARMOR %d   JACKALS +%d%% HP" % [bk.name, m.boss_hp, m.plate, roundi((m.hp_mul - 1) * 100)], Vector2(480, y + 14), 8, Color("9fb4c9"), HORIZONTAL_ALIGNMENT_CENTER)
@@ -1042,11 +1048,13 @@ class Screen extends Control:
 		if m.get("garrison", "regular") != "regular" or m.get("rare", "") != "":
 			# V2: the level's Jackal garrison; V11: a rare encounter on the same line
 			var parts: Array = []
-			if m.get("garrison", "regular") != "regular":
+			if m.get("garrison", "regular") != "regular" and not first:
 				var gd: Dictionary = Run.garrison_of(m)
 				parts.append("GARRISON: %s, %s." % [gd.name, gd.short])
 			if m.get("rare", "") != "":
 				parts.append("RARE: %s!" % Data.RARES[m.rare].name)
+			if parts.is_empty():
+				parts.append("")
 			Art.text(self, "   ".join(parts), Vector2(480, ny + (14 if Run.threat > 0 else 0)), 8, Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER)
 			ny += 14
 		if m.get("specialist", "") != "":
@@ -1058,13 +1066,16 @@ class Screen extends Control:
 		Art.text(self, "%d SCRIP" % Run.scrip, Vector2(cx + 16, sy), 8, Color("ffd23a"))
 		brief_line_up(m)
 		draw_extras(m)  # over the squad, so no rifle pokes through the boards
+	func first_brief() -> bool:
+		## L4: Act I's first op, before anything has been fought.
+		return Run.campaign() and Run.history.is_empty()
 	func brief_rows(m: Dictionary) -> int:
 		## How many of the small rows under the intel this level needs (threat, W3/W9/W13, V2+V11, X2).
 		var r := 0
 		if Run.threat > 0:
 			r += 1
 		r += int(m.get("nemesis", {}).size() > 0) + int(m.get("pincer", false)) + int(m.get("story", "") == "varga")
-		if m.get("garrison", "regular") != "regular" or m.get("rare", "") != "":
+		if (m.get("garrison", "regular") != "regular" and not first_brief()) or m.get("rare", "") != "":
 			r += 1
 		if m.get("specialist", "") != "":
 			r += 1

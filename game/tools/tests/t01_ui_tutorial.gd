@@ -1044,6 +1044,14 @@ func lessons() -> void:
 						b.kill(e, b.sel)
 				r = await lesson_left(b)
 				check(r == "pass", "lesson 11: dropping every Jackal passes (%s)" % r)
+			11:
+				check(b.alert == 3 and b.cam_x < 1 and b.lesson().get("bar", false), "lesson 12 starts with alert 3 on the bar and the screen at the start")
+				await walk(b, 760)
+				print("[lesson] push: at ", px(b), " cam ", b.cam_x if is_instance_valid(b) else -1)
+				if not gone(b):
+					check(b.alert == 2, "the push cut the alert (%d)" % b.alert)
+				r = await lesson_left(b)
+				check(r == "pass", "lesson 12: walking into the push zone moves the line up and passes (%s)" % r)
 	await until(func(): return main.battle == null or not is_instance_valid(main.battle), 600)
 	await frames_wait(30)
 	if start_arg == 0:

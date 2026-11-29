@@ -14,6 +14,8 @@ func lesson_prep() -> void:
 	## Kit the recruit out for the lesson: Jet Boots for the jet lesson, and the why of a failed try.
 	var L := bt.lesson()
 	bt.lesson_why = str(bt.mission.get("retry", ""))
+	if L.has("alert"):
+		bt.alert = int(L.alert)  # L1: something on the bar for the push to cut
 	for u in bt.squad_alive():
 		if L.get("jet", 0) > 0:
 			u.gb["jet"] = L.jet
@@ -46,6 +48,8 @@ func lesson_met() -> bool:
 	var L := bt.lesson()
 	if L.goal == "kill":
 		return not bt.units.any(func(e): return e.team == "enemy" and not e.dead)
+	if L.goal == "push":
+		return bt.cam_x > 4 and absf(bt.cam_x - bt.cam_tx) < 1 and bt.squad_alive().all(func(u): return not u.air and u.walk == null)
 	var f = bt.lesson_flag()
 	return bt.squad_alive().any(func(u):
 		if u.air or u.walk != null or u.drill != null or u.zip != null:

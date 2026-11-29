@@ -1075,3 +1075,121 @@ func movingtrain_test() -> void:
 	# other biomes keep their water
 	var d: Battle = await m_battle("harbor", ["docks"])
 	check(not d.T.train and d.T.solid(300, Battle.WATER_Y - 20) and d.who_did(d.squad()[0], null) != "UNDER THE WHEELS", "other levels still have ground to the water")
+
+func lpicks() -> void:
+	## L1-L10 from the new-player playtest 8 page (2026-11-29).
+	Run.meta["draft"] = ["moss", "hex", "vee", "rook"]
+	Run.meta["tips_off"] = true
+	# ---- L10: the title line
+	main.show_title()
+	await frames_wait(50)
+	await shot("lp_title")
+	check(FileAccess.get_file_as_string("res://scripts/main.gd").contains("A WAR FULL OF BOSSES"), "L10: the title says A WAR FULL OF BOSSES")
+	# ---- L1: lesson 12, the push zone
+	check(Data.LESSONS[-1].key == "push" and Data.LESSONS.size() == 12, "L1: boot camp ends with a PUSH ZONE lesson (12 lessons)")
+	main.start_training(11)
+	var b: Battle = await lesson_battle(11)
+	check(b.alert == 3, "L1: the push lesson starts with some alert to cut (%d)" % b.alert)
+	await frames_wait(10)
+	await shot("lp_push_lesson")
+	var u: Unit = b.sel
+	# ---- L5: a click high in the sky is not a walk order
+	var gy: float = b.T.ground_at(u.x + 120)
+	check(b.sky_click(u, Vector2(u.x + 120, gy - u.h * 3 - 40)), "L5: a click far above the ground is sky")
+	check(not b.sky_click(u, Vector2(u.x + 120, gy - 20)), "L5: a click just over the ground still walks")
+	var x0 := u.x
+	b.world_click(Vector2(u.x + 200, gy - 300))
+	await frames_wait(20)
+	check(absf(u.x - x0) < 2 and u.walk == null, "L5: clicking the sky leaves the soldier where they stand")
+	# ---- L7: big words wait for the ENEMY PHASE banner
+	b.banners.clear()
+	b.banner("ENEMY PHASE", Color("ff4d3d"))
+	b.float_text(u, "OVERKILL", Color.WHITE, true)
+	b.float_text(u, "12", Color.WHITE)
+	check(int(b.texts[-2].t) < -60 and int(b.texts[-1].t) == 0, "L7: OVERKILL waits for the banner, damage numbers don't (%d, %d)" % [b.texts[-2].t, b.texts[-1].t])
+	b.banners.clear()
+	b.texts.clear()
+	# ---- L2: a radio call waits behind a tip
+	main.hud.coach_queue.append(["SGT. KRUGER", "TIP", "A test tip."])
+	main.call_in([Run.radio_line("sarge", "A test call.", [])])
+	await frames_wait(20)
+	var oc = main.call_layer.get_child(main.call_layer.get_child_count() - 1)
+	check(oc.held and not oc.started, "L2: the radio call waits while a tip is up or queued")
+	check(main.hud.coach_box.get_child_count() > 0, "L2: the tip opens first")
+	await shot("lp_tip_first")
+	for c in main.hud.coach_box.get_children():
+		c.queue_free()
+	main.hud.coach_queue.clear()
+	await frames_wait(30)
+	check(oc.started and not oc.held, "L2: with the tip closed the call plays")
+	main.hud.coach_queue.append(["SGT. KRUGER", "TIP", "A tip that arrives mid-call."])
+	await frames_wait(20)
+	check(main.hud.coach_box.get_child_count() == 0 and main.hud.call_playing(), "L2: a tip that comes in mid-call waits for the call")
+	await shot("lp_call_then_tip")
+	oc.hang_up()
+	await frames_wait(40)
+	check(main.hud.coach_box.get_child_count() > 0, "L2: the tip opens once the call hangs up")
+	for c in main.hud.coach_box.get_children():
+		c.queue_free()
+	main.hud.coach_queue.clear()
+	# ---- L6: the pad tag
+	var wv = null
+	for c in b.get_children():
+		if c.has_method("pad_tag_at"):
+			wv = c
+	check(wv != null, "L6: the world view finds a pad by its tag")
+	if wv != null:
+		var pad := Unit.new()
+		pad.kind = "pad"
+		pad.x = u.x + 300
+		pad.y = b.T.ground_at(pad.x)
+		pad.loot = {"seq": Data.BONUSES.keys(), "i": 0, "ready": false, "t": 2}
+		b.pads.append(pad)
+		check(wv.pad_tag_at(Vector2(pad.x + 30, pad.y - 30)) == pad, "L6: hovering the pad's tag, not just the plate, finds the pad")
+		check(wv.pad_tag_at(Vector2(pad.x + 200, pad.y - 30)) == null, "L6: far from the tag finds nothing")
+		b.pads.erase(pad)
+	main.clear()
+	await frames_wait(10)
+	# ---- L9: keystones in WHAT CHANGES
+	var GP = load("res://scripts/gear_pick.gd")
+	var vs: Dictionary = {"id": "varga", "tier": 2}
+	var kl: Array = GP.keystone_line({"def": {"key": "moss", "name": "MOSS"}}, vs)
+	check(kl.size() == 3 and String(kl[0]).contains("Long Shot") and not String(kl[0]).contains("made for"), "L9: Moss sees Varga's Scope's keystone (%s)" % [kl])
+	kl = GP.keystone_line({"def": {"key": "rook", "name": "ROOK"}}, vs)
+	check(kl.size() == 3 and String(kl[0]).contains("made for MOSS"), "L9: Rook sees who it's made for (%s)" % [kl])
+	check(GP.keystone_line({"def": {"key": "rook", "name": "ROOK"}}, {"id": Data.ITEMS.keys().filter(func(k): return not Data.ITEMS[k].has("keystone"))[0], "tier": 1}).is_empty(), "L9: a plain item has no keystone line")
+	# ---- L8: the POW thanks wording
+	var src := FileAccess.get_file_as_string("res://scripts/battle.gd")
+	check(src.contains("GEAR: equip or stash") and src.contains("freed them. Pick one for %s."), "L8: a POW's pick labels gear as gear")
+	# ---- L3 + L4: the first campaign HQ and briefing
+	var keep := {"salvage": Run.meta.get("salvage", 0), "hq": Run.meta.get("hq", {}).duplicate()}
+	Run.meta.erase("tips_off")
+	Run.meta.erase("hq_guided")
+	Run.meta.erase("hq_qm_seen")
+	Run.delete_campaign(3)
+	Run.new_campaign(3)
+	main.show_hq(false)
+	await frames_wait(10)
+	var hq = main.screen
+	hq.force_guide = true
+	check(hq.has_method("first_guide") and hq.first_guide() == "qm", "L3: the first HQ points at the Quartermaster (%s)" % (hq.first_guide() if hq.has_method("first_guide") else "?"))
+	await shot("lp_hq_qm")
+	hq.go("qm")
+	await frames_wait(6)
+	check(hq.first_guide() == "war", "L3: after the QM it points at the War Room")
+	hq.go("hq")
+	await frames_wait(10)
+	await shot("lp_hq_war")
+	check(hq.first_guide() == "war", "L3: still the War Room back at HQ")
+	Run.meta["hq_guided"] = true
+	check(hq.first_guide() == "", "L3: once you dial in, the arrows are gone for good")
+	main.clear()
+	check(load("res://scripts/main.gd").Screen.new().first_brief(), "L4: before the first op the briefing is the short one")
+	Run.history.append({"won": true})
+	check(not load("res://scripts/main.gd").Screen.new().first_brief(), "L4: after an op the full briefing is back")
+	Run.history.clear()
+	Run.leave_campaign()
+	Run.delete_campaign(3)
+	Run.meta.salvage = keep.salvage
+	Run.meta.hq = keep.hq
+	Run.meta["tips_off"] = true

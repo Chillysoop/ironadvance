@@ -1651,6 +1651,7 @@ const SEGMENTS := {
 		"spawns": [["grunt", 430, {"tut": "target"}], ["grunt", 702, {"tut": "target", "up": 70}]]},
 	"l_nade": {"w": 960, "sandbags": [], "pits": [], "structs": [{"t": "block", "x": 250, "w": 16, "h": 56}, {"t": "block", "x": 344, "w": 24, "h": 150}],
 		"spawns": [["grunt", 290, {"tut": "target"}], ["grunt", 318, {"tut": "target"}]]},
+	"l_push": {"w": 1500, "sandbags": [], "pits": [], "structs": [], "spawns": []},
 	"l_live": {"w": 960, "sandbags": [300], "pits": [], "structs": [{"t": "tower", "x": 640, "h": 96}],
 		"spawns": [["grunt", 520, {"tut": "fight"}], ["grunt", 640, {"tut": "fight", "hold": 1}], ["nade", 800, {"tut": "fight"}]]},
 	# the open clearing after the mid-level camp, where a detour plays out (empty if you press on)
@@ -2157,6 +2158,11 @@ const LESSONS := [
 		["Click a portrait on the left (or press SPACE) to switch soldiers. Use everyone, then END TURN.", ["btn", "end"], "turn2"],
 		["The Jackals moved, then shot. Drop all three.", ["enemy"], "goal"]],
 	 "note": "Each soldier has their own hand and 3 energy. Behind the sandbags is safer. Anyone down and the fight starts over."},
+	# L1: the push zone, the alert bar and the bounty board drive every op, so boot camp shows them once
+	{"key": "push", "legs": true, "bar": true, "title": "PUSH ZONE", "seg": "l_push", "hand": [], "energy": 3, "move": 900, "goal": "push", "alert": 3,
+	 "radio": ["One more before your first op. See ALERT up top? It climbs every round your squad sits on one screen. More alert, more Jackals.", "Walk past the dashed PUSH ZONE line on the right. The whole line moves up, alert drops and you get 1 energy."],
+	 "guide": [["Walk right, past the dashed PUSH ZONE line.", ["pt", 730, 0], "goal"]],
+	 "note": "In an op the push zone locks red while enemies are left behind it. The bounty board in the top right lists bonus pay for each op."},
 ]
 const LESSON_FAIL := {
 	"drowned": "YOU DROWNED. AGAIN!",
