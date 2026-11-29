@@ -16,6 +16,8 @@ var hold := 0
 var slide := 1.0           # 1 = off screen at the nearest side, 0 = in place
 var home := Vector2(596, 120)
 var face: Control
+var started := false       # L2: once a call has begun playing, the coach waits for it instead
+var held := false
 
 func _ready() -> void:
 	add_to_group("op_call")
@@ -73,13 +75,21 @@ func _process(_d: float) -> void:
 	if m != null and "battle" in m and m.battle != null:
 		# top left, over the log: the right side holds the bounty board, kill feed and push lock
 		home = Vector2(8, 34)
-		if m.hud != null and m.hud.coach_box != null and m.hud.coach_box.get_child_count() > 0:
-			home.y = 152.0
+		# L2: one box at a time. A call waits off screen while a TIP or faction intro is up,
+		# and one that hasn't started yet also lets queued tips go first.
+		held = false
+		if m.hud != null and m.hud.coach_box != null and i >= 0:
+			held = m.hud.coach_box.get_child_count() > 0 or (not started and m.hud.coach_queue.size() > 0)
 	elif m != null and "screen" in m and is_instance_valid(m.screen) and m.screen.has_signal("attack"):
 		# the War Room: over the header, so the sector panel on the right stays readable
 		home = Vector2(8, 2)
 	# slide in, and back out once the call is over
-	slide = move_toward(slide, 1.0 if i < 0 else 0.0, 0.08)
+	slide = move_toward(slide, 1.0 if i < 0 or held else 0.0, 0.08)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if held else Control.MOUSE_FILTER_STOP
+	if held:
+		position = home + Vector2((W + 40) * slide * slide * (1.0 if home.x > 480 else -1.0), 0)
+		return
+	started = true
 	var side := 1.0 if home.x > 480 else -1.0   # slides in from the nearest edge
 	position = home + Vector2((W + 40) * slide * slide * side, 0)
 	if i < 0 and slide >= 1.0:

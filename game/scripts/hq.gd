@@ -27,6 +27,7 @@ var held := {}              # textures must stay referenced until the frame rend
 var hover_troop := -1       # the soldier in the scene under the mouse
 var walk := {}              # H4: the squad trotting over to a building: {id, x, t}
 var dial_btn: Control = null
+var force_guide := false    # tests: show L3's first-visit arrows even with tips off
 var news: Array = []        # campaign: what happened since the last op, shown on arrival
 
 func _ready() -> void:
@@ -105,7 +106,12 @@ func build() -> void:
 	go.color = Color("ff4d3d")
 	go.size = Vector2(220, 44)
 	go.position = Vector2(370, 486)
-	go.pressed.connect(func(): Sfx.play("start"); dial.emit())
+	go.pressed.connect(func():
+		Sfx.play("start")
+		if first_guide() != "":
+			Run.meta["hq_guided"] = true
+			Run.save_meta()
+		dial.emit())
 	add_child(go)
 	var up := HudScript.PixButton.new()
 	up.text = "UPGRADE HQ"
@@ -372,6 +378,8 @@ func go(id: String) -> void:
 	doc_open = false
 	lab_open = false
 	build()
+	if id == "qm" and first_guide() == "qm":
+		Run.meta["hq_qm_seen"] = true  # L3: next stop, the War Room
 	match id:
 		"qm": open_shop("shop")
 		"barracks": open_shop("barracks")
@@ -514,6 +522,26 @@ func _process(_d: float) -> void:
 		nav.visible = not sub_busy()
 	queue_redraw()
 
+func first_guide() -> String:
+	## L3: on the first campaign HQ visit only, where the gold arrow points: "qm", "war" or "".
+	if not Run.campaign() or not (Run.tips_on() or force_guide) or not Run.history.is_empty() or Run.meta.get("hq_guided", false):
+		return ""
+	return "war" if Run.meta.get("hq_qm_seen", false) else "qm"
+
+func draw_first_guide() -> void:
+	var g := first_guide()
+	if g == "":
+		return
+	var cx := 115.0 if g == "qm" else 480.0
+	var ty := 438.0 if g == "qm" else 486.0
+	var label := "KIT OUT FIRST" if g == "qm" else "THEN OPEN THE WAR ROOM"
+	var by := ty - 6 + sin(t / 8.0) * 2
+	var gold := Color("ffd23a")
+	var tw := Art.text_width(label, 8)
+	draw_rect(Rect2(cx - tw / 2 - 4, by - 22, tw + 8, 13), Color(0.05, 0.035, 0.03, 0.85))
+	Art.text(self, label, Vector2(cx, by - 12), 8, gold, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_colored_polygon(PackedVector2Array([Vector2(cx - 7, by - 7), Vector2(cx + 7, by - 7), Vector2(cx, by + 1)]), gold)
+
 func gate_open() -> float:
 	## Coming home: the horizon is open as the squad steps out, then shuts down.
 	if not arrived or t > 90:
@@ -589,6 +617,7 @@ func _draw() -> void:
 			Art.text(self, s.def.name, Vector2(x, GROUND + 16), 8, Color("ffd23a") if on else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	if idle() and walk.is_empty():
 		draw_badges()
+		draw_first_guide()
 		if dial_btn != null and is_instance_valid(dial_btn) and dial_btn.hover:
 			draw_reminders()
 	if hover_troop >= 0 and idle():

@@ -287,11 +287,18 @@ func refresh() -> void:
 		cv.chain = b.chain_ready(u, inst) if my_turn else ""
 	overlay.queue_redraw()
 
+func call_playing() -> bool:
+	## L2: a radio call that has started playing keeps the coach waiting until it hangs up.
+	for c in get_tree().get_nodes_in_group("op_call"):
+		if is_instance_valid(c) and c.started and c.i >= 0:
+			return true
+	return false
+
 func _process(_d: float) -> void:
 	if b == null:
 		return
 	# D1: one box at a time, so the coach waits for the mission banner to clear
-	if coach_queue.size() and coach_box.get_child_count() == 0 and b.state == "player" and not b.busy and not modal.visible and not deck_open and b.banners.is_empty():
+	if coach_queue.size() and coach_box.get_child_count() == 0 and b.state == "player" and not b.busy and not modal.visible and not deck_open and b.banners.is_empty() and not call_playing():
 		var cb := Coach.new()
 		cb.hud = self
 		coach_box.add_child(cb)
@@ -1727,7 +1734,7 @@ class Overlay extends Control:
 		Art.text(self, str(n) if n else "CALM", Vector2(wx + 150, 28), 8, Color("53d4e2") if n <= 4 else Color("ff7a3d"))
 		Art.text(self, "RND", Vector2(912, 14), 8, Color("e8dcc2"))
 		Art.text(self, str(b.round_n), Vector2(912, 28), 8, Color.WHITE)
-		if b.in_lesson() and not b.lesson().get("live", false):
+		if b.in_lesson() and not b.lesson().get("live", false) and not b.lesson().get("bar", false):
 			# boot camp: score, scrip, alert and wind don't mean anything yet, so the bar just says where you are
 			draw_rect(Rect2(0, 2, 960, 28), Color("2a2e34"))
 			Art.text(self, "BOOT CAMP", Vector2(14, 20), 8, Color("ffb23e"))
