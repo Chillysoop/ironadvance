@@ -12406,6 +12406,11 @@ func bossframe_test() -> void:
 		if s != tg:
 			ground_unit(b, s, fl.x - 400, fl.y - 60)
 	ground_unit(b, tg, fl.x, fl.y - 30)
+	# the Boar's first two turns can leave the target on a few HP with armor or a
+	# shield up; reset so this check measures the heavy shell alone
+	tg.hp = tg.max_hp
+	tg.armor = 0
+	tg.shield = false
 	var hp0: int = tg.hp
 	b.slow = {}
 	await run_turn.call()
