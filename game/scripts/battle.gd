@@ -4201,6 +4201,10 @@ var coach_left := {}  # P1: coach pages not shown yet, by the moment that shows 
 
 func coach_start() -> void:
 	coach_left = COACH.duplicate()
+	if Run.meta.get("trained", false):
+		# boot camp already taught energy, walking, NEXT and END TURN: keep only what it never covers
+		for k in ["start", "card", "walk"]:
+			coach_left.erase(k)
 	coach_hit("start")
 
 func coach_hit(key: String) -> void:
@@ -4218,8 +4222,8 @@ const INTROS := {
 
 func meet(e: Unit) -> void:
 	## N5: the first time a faction (or the Boar) shows up, the coach introduces it once, for good.
-	if hud == null or not Run.tips_on() or (in_lesson() and not lesson().get("live", false)):
-		return
+	if hud == null or not Run.tips_on() or in_lesson():
+		return  # boot camp: the sergeant and the lesson card already talk; the intro waits for a real op
 	var key := "boar" if e.type == "boss" else faction(e)
 	if not INTROS.has(key):
 		return

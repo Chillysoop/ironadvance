@@ -215,7 +215,7 @@ func draw_squad(u, fr: Dictionary) -> void:
 			draw_rect(tr.grow(1), Color("ffd23a"), false, 2.0)
 		if not best.is_empty() and best.u == o:
 			draw_rect(Rect2(tr.end.x - 9, tr.position.y + 1, 8, 8), Color("62d26f"))
-		if o == finder:
+		if o == finder and not title.begins_with("SUPPLY DROP"):  # a drop falls for the squad: nobody found it
 			Art.text(self, "FOUND", Vector2(tr.position.x + 20, tr.position.y - 1), 16, Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER, 1, true)
 	if u == null:
 		return
