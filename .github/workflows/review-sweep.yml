@@ -1,0 +1,66 @@
+# Pre-launch review sweep: every test scenario (sharded) plus the autoplay bots, with logs kept.
+# Runs on pushes to review branches that touch this file, or by hand.
+name: Review sweep
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/review-sweep.yml"]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.3"
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ["all:0", "all:1", "all:2", "all:3", "all:4", "all:5", "all:6", "all:7",
+              "playtest:11", "playtest:12", "playtest:13", "playtest:14",
+              "weekly:21", "campaignplay:1", "campaignplay:2", "campsweep:4",
+              "bossbot:11", "bossbot:12"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and a virtual display
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libglu1-mesa > /dev/null
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+      - name: Import assets
+        run: godot --headless --path game --import || true
+      - name: Run
+        env:
+          JOB: ${{ matrix.job }}
+        run: |
+          kind=${JOB%%:*}; n=${JOB##*:}
+          mkdir -p /tmp/ia-smoke
+          cd game
+          run_bot() {  # scenario, extra args
+            XDG_DATA_HOME=/tmp/ia-smoke/xdg-$kind-$n timeout 18000 xvfb-run -a godot --rendering-driver opengl3 --path . -- --iatest --scenario=$1 --out=/tmp/ia-smoke/shots-$kind-$n "${@:2}" > /tmp/ia-smoke/$kind-$n.log 2>&1 || echo "exit $?" >> /tmp/ia-smoke/$kind-$n.log
+            tail -5 /tmp/ia-smoke/$kind-$n.log
+          }
+          case $kind in
+            all)
+              LONG="playtest campaignplay campsweep trailer campaign pinball survey bot bakefog bossbot flow"
+              LIST=$(sed -n '/^\tmatch scenario:/,/^\t\t_:/p' tools/test_runner.gd | grep -oP '^\t\t"[a-z0-9_]+"' | tr -d '\t"')
+              for l in $LONG; do LIST=$(echo "$LIST" | grep -vx "$l"); done
+              MINE=$(echo "$LIST" | awk -v n=$n 'NR % 8 == n')
+              GODOT=godot TIMEOUT=900 tools/smoke.sh $MINE | tee /tmp/ia-smoke/summary-$n.txt || true ;;
+            playtest) run_bot playtest --seed=$n --runs=2 ;;
+            weekly) run_bot playtest --seed=$n --runs=2 --weekly ;;
+            campaignplay) run_bot campaignplay --seed=$n ;;
+            campsweep) run_bot campsweep --seed=$n --runs=40 ;;
+            bossbot) run_bot bossbot --seed=$n --runs=3 ;;
+          esac
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-${{ strategy.job-index }}
+          path: |
+            /tmp/ia-smoke/*.log
+            /tmp/ia-smoke/*.txt
