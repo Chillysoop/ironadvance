@@ -18,10 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: ["all:0", "all:1", "all:2", "all:3", "all:4", "all:5", "all:6", "all:7",
-              "playtest:11", "playtest:12", "playtest:13", "playtest:14",
-              "weekly:21", "campaignplay:1", "campaignplay:2", "campsweep:4",
-              "bossbot:11", "bossbot:12"]
+        job: ["playtest:31", "playtest:32", "playtest:33", "playtest:34", "playtest:35", "playtest:36",
+              "playtest:37", "playtest:38", "start2:41", "start2:42", "start3:43", "start3:44",
+              "weekly:22", "campaignplay:3", "campsweep:5", "campsweep:6", "bossbot:13"]
     steps:
       - uses: actions/checkout@v4
       - name: Install Godot and a virtual display
@@ -41,7 +40,10 @@ jobs:
           cd game
           run_bot() {  # scenario, extra args
             XDG_DATA_HOME=/tmp/ia-smoke/xdg-$kind-$n timeout 18000 xvfb-run -a godot --rendering-driver opengl3 --path . -- --iatest --scenario=$1 --out=/tmp/ia-smoke/shots-$kind-$n "${@:2}" > /tmp/ia-smoke/$kind-$n.log 2>&1 || echo "exit $?" >> /tmp/ia-smoke/$kind-$n.log
-            tail -5 /tmp/ia-smoke/$kind-$n.log
+            # the artifact store is out of reach from the review session, so the useful lines go in the job log
+            grep -aE "^\[(pt|pt-run|cp|forced|stuck|timeout|glitch|unsettled|boss|bossbot|bb)[] ]|SCRIPT ERROR|Parse Error|^ERROR|^exit" /tmp/ia-smoke/$kind-$n.log | cut -c1-1500 || true
+            grep -acE "^\[down" /tmp/ia-smoke/$kind-$n.log || true
+            grep -aE "^\[down" /tmp/ia-smoke/$kind-$n.log | grep -oE "\((drowned|friendly fire: [a-z]+|[a-z ]+)\)" | sort | uniq -c | sort -rn | head -12 || true
           }
           case $kind in
             all)
@@ -50,7 +52,9 @@ jobs:
               for l in $LONG; do LIST=$(echo "$LIST" | grep -vx "$l"); done
               MINE=$(echo "$LIST" | awk -v n=$n 'NR % 8 == n')
               GODOT=godot TIMEOUT=900 tools/smoke.sh $MINE | tee /tmp/ia-smoke/summary-$n.txt || true ;;
-            playtest) run_bot playtest --seed=$n --runs=2 ;;
+            playtest) run_bot playtest --seed=$n --runs=4 ;;
+            start2) run_bot playtest --seed=$n --runs=4 --start=1 ;;
+            start3) run_bot playtest --seed=$n --runs=4 --start=2 ;;
             weekly) run_bot playtest --seed=$n --runs=2 --weekly ;;
             campaignplay) run_bot campaignplay --seed=$n ;;
             campsweep) run_bot campsweep --seed=$n --runs=40 ;;
