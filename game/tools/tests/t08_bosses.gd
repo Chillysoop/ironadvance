@@ -1193,3 +1193,58 @@ func lpicks() -> void:
 	Run.meta.salvage = keep.salvage
 	Run.meta.hq = keep.hq
 	Run.meta["tips_off"] = true
+
+func launchfix() -> void:
+	## Pre-launch review (2026-12-12): card rules that quoted base numbers after an upgrade, the
+	## level-up figure's level, the battle deck viewer with a big deck, one name per medal.
+	Run.meta["draft"] = ["moss", "hex", "vee", "rook"]
+	Run.meta["tips_off"] = true
+	Run.leave_campaign()
+	Run.new_run()
+	Run.first_run = false
+	# every card at every rarity reads with its numbers filled in
+	var raw: Array = []
+	for k in Data.CARDS:
+		for t in range(int(Data.CARDS[k].get("rarity", 0)), Data.TIER_MAX + 1):
+			var tx: String = Data.card({"key": k, "tier": t}).text
+			if tx.contains("{") or tx.contains("}"):
+				raw.append("%s@%d" % [k, t])
+	check(raw.is_empty(), "no card text shows a raw {placeholder} at any rarity (%s)" % [raw.slice(0, 6)])
+	var bt: String = Data.card({"key": "burst", "tier": Data.TIER_MAX}).text
+	check(bt.begins_with("%s rounds" % Data.NUM_WORDS[int(Data.card({"key": "burst", "tier": Data.TIER_MAX}).shots)].capitalize()), "a Legendary Burst Fire says how many rounds it fires (%s)" % bt)
+	check(Data.card({"key": "burst", "tier": 1}).text.begins_with("Three rounds"), "a base Burst Fire still says Three rounds (%s)" % Data.card({"key": "burst", "tier": 1}).text)
+	check(Data.card({"key": "rifle", "tier": Data.TIER_MAX}).text == "Ricochets twice.", "a Legendary Rifle Shot ricochets twice and says so (%s)" % Data.card({"key": "rifle", "tier": Data.TIER_MAX}).text)
+	check(Data.card({"key": "quickdraw", "tier": 2}).text == "Draw 3 cards.", "an upgraded Quickdraw says Draw 3 (%s)" % Data.card({"key": "quickdraw", "tier": 2}).text)
+	check(Data.card({"key": "roll", "tier": 1}).text.begins_with("Roll up to %s" % Data.meters(210)), "an upgraded Combat Roll quotes its longer roll (%s)" % Data.card({"key": "roll", "tier": 1}).text)
+	check(Data.card({"key": "tankbuster", "tier": Data.OD_TIER}).text == "One huge shell. Blast %s." % Data.meters(64), "vehicle and Overdrive blasts read in meters like the stat line")
+	# the level-up figure: LEVEL 9 of three queued level-ups is level 9, not 3
+	check(HudScript.ModalBG.title_level("ROOK  LEVEL 9  (1 OF 3)") == 9 and HudScript.ModalBG.title_level("MOSS  LEVEL 4") == 4, "the level-up figure shows the level being picked for")
+	# one name per thing: the debrief medal for a quick level is SWIFT, BLITZ stays the bounty
+	var st := {"kia": 0, "rounds": 1, "pows_total": 0, "max_alert": 0}
+	var names: Array = Run.medals(st).map(func(m): return m[0])
+	check(names.has("SWIFT") and not names.has("BLITZ"), "the fast-level medal is SWIFT (%s)" % [names])
+	check(Data.CHALLENGES.fast.name != "BLITZ", "the campaign's fast-op challenge has its own name (%s)" % Data.CHALLENGES.fast.name)
+	# the battle deck viewer: a 40-card deck fits above the buttons, piles labelled and counted
+	var lv := Run.make_level("desert", 0)
+	lv["event"] = ""; lv["encounter"] = ""
+	lv.erase("remix"); lv.erase("rare"); lv.erase("road")
+	Run.level = lv
+	var b: Battle = main.start_battle(0, lv)
+	b.autopick = 0
+	await until(func(): return b.state == "player" and not b.busy)
+	var u: Unit = b.sel
+	for i in 36:
+		var c := Run.new_card(["rifle", "burst", "snipe", "pistol"][i % 4], -1, "test")
+		u.s.deck.append(c)
+		u.draw.append(c)
+	var total: int = u.draw.size() + u.disc.size() + u.hand.filter(func(c): return not c.get("od", false)).size()
+	b.hud.show_deck()
+	await frames_wait(6)
+	await shot("launchfix_deck40")
+	var views: Array = b.hud.modal.get_children().filter(func(c): return c is CardView and not c.is_queued_for_deletion())
+	check(views.size() == total, "the deck viewer shows all %d cards (%d)" % [total, views.size()])
+	check(views.all(func(c): return c.position.y + c.size.y <= 500.0 and c.position.x >= 120.0 and c.position.x + c.size.x <= 900.0), "every card sits above the CLOSE button and right of the soldier")
+	check(b.hud.deck_counts.begins_with("DRAW PILE %d" % u.draw.size()), "the viewer counts the draw pile (%s)" % b.hud.deck_counts)
+	check(views.any(func(c): return c.label_top == "DRAW") and views.any(func(c): return c.label_top == "HAND"), "the piles are labelled")
+	b.hud.close_deck()
+	Run.meta.erase("tips_off")

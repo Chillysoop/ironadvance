@@ -132,7 +132,7 @@ static func evolve_info(s: Dictionary, c: Dictionary) -> Dictionary:
 	elif not Run.evolutions(s).any(func(e): return e.card == c):
 		o.why = "Equip the %s kit to turn it into %s." % [kit, into]
 	else:
-		o.line = "Becomes %s. %s" % [into, Data.CARDS[r.into].text]
+		o.line = "Becomes %s. %s" % [into, Data.card(r.into).text]
 		o.ok = true
 	return o
 
