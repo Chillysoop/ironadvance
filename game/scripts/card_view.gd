@@ -12,6 +12,7 @@ var disabled := false
 var supercharged := false
 var hand_mode := false       # cards in hand peek up from the bottom edge and rise on hover
 var label_top := ""          # small caption above the card (e.g. "TO MOSS'S DECK")
+var mini := false            # a small grid card (battle deck viewer): name only, hover-free, no rarity line under it
 var price := -1
 var sold := false            # shop only: greyed out with a SOLD stamp
 var stamp := ""              # a stamp across the card like SOLD (e.g. REMOVED when you leave a vehicle)
@@ -200,6 +201,9 @@ func _draw() -> void:
 		"service":
 			title = opt.get("title", "SERVICE"); name_ = opt.name; body = opt.text
 	keys = card_keywords(kind, stat, body)
+	if mini:
+		# too small for the rules: hovering shows them whole, like a cut-off hand card
+		cropped = name_ + "\n" + (stat + "\n" if stat != "" else "") + body
 	if compact():
 		draw_compact(kind, title, name_, dim)
 		return
@@ -223,10 +227,26 @@ func _draw() -> void:
 	if hotkey != "":
 		Art.text(self, hotkey, Vector2(w - 8, 28), 8, Color("6a5a40"), HORIZONTAL_ALIGNMENT_RIGHT, 0)
 	# pictogram
-	draw_picto(kind, Vector2(w / 2.0, 44), dim)
+	if not mini or h >= 76:
+		draw_picto(kind, Vector2(w / 2.0, 44), dim)
 	# name
 	var y := 70.0
-	for line in wrap_text(name_, w - 10, 16):
+	if mini:
+		# the small font, so a two-word name fits inside a grid card
+		var nl: Array = []
+		for word in name_.split(" "):
+			if nl.size() and Art.text_width(nl[-1] + " " + word, 8) <= w - 6:
+				nl[-1] += " " + word
+			else:
+				nl.append(word)
+		# under the picture, or in its place on the smallest cards
+		y = (63.0 if nl.size() > 1 else 68.0) if h >= 76 else 40.0
+		for line in nl:
+			Art.text(self, line, Vector2(w / 2.0, y), 8, INK if not dim else Color("4a4030"), HORIZONTAL_ALIGNMENT_CENTER, 0)
+			y += 9
+		stat = ""
+		body = ""
+	for line in (wrap_text(name_, w - 10, 16) if not mini else []):
 		Art.text(self, line, Vector2(w / 2.0, y), 16, INK if not dim else Color("4a4030"), HORIZONTAL_ALIGNMENT_CENTER, 0, true)
 		y += 13
 	if stat != "":
@@ -277,7 +297,8 @@ func _draw() -> void:
 			cut = true
 		draw_rules_line(line, w / 2.0, y + 2, bfs, Color("3a3024") if not dim else Color("4a4030"), KW_INK if not dim else Color("3a4660"))
 		y += lh
-	cropped = (name_ + "\n" + (stat + "\n" if stat != "" else "") + body) if cut else ""
+	if not mini:
+		cropped = (name_ + "\n" + (stat + "\n" if stat != "" else "") + body) if cut else ""
 	if supercharged and not dim:
 		var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 150.0)
 		draw_rect(Rect2(0, 0, w, h - 2), Color(1, 0.48, 0.24, pulse), false, 2.0)
@@ -292,7 +313,7 @@ func _draw() -> void:
 	var t := tier()
 	if t >= 0:
 		draw_rarity(w, h, t, dim)
-		if not hand_mode and t != Data.OD_TIER:
+		if not hand_mode and not mini and t != Data.OD_TIER:
 			Art.text(self, Data.tier_name(t), Vector2(w / 2.0, h + 10), 8, Data.tier_color(t), HORIZONTAL_ALIGNMENT_CENTER, 1)
 	if hand_mode and not dim and cost == 0 and kind == "card" and not selected:
 		var pulse := 0.35 + 0.25 * sin(Time.get_ticks_msec() / 220.0)

@@ -277,12 +277,14 @@ func aliens() -> void:
 	## The first Vharr: spawn casting by level, then each alien's marked move and its physics hook.
 	Run.new_run()
 	Run.level = Run.make_level("desert", 0)
+	Run.level["garrison"] = "regular"  # a Bomb Squad or Flame Brigade garrison brings its own Bombers (V2)
 	var b: Battle = main.start_battle(0, Run.level)
 	await until(func(): return b.state == "player" and not b.busy)
 	var types := b.units.filter(func(u): return u.team == "enemy").map(func(u): return u.type)
 	check(not types.has("nade"), "no Jackal Bombers spawn (level 1: %s)" % str(types))
 	check(types.has("grunt") and types.any(func(t): return Data.BIOME_ALIENS.desert.has(t)), "level 1 keeps riflemen with a few Vharr advisors")
 	Run.level = Run.make_level("fortress", 1)
+	Run.level["garrison"] = "regular"
 	b = main.start_battle(1, Run.level)
 	await until(func(): return b.state == "player" and not b.busy)
 	# the level's Vharr encounter (queen, gate, hunt, outbreak) brings its own units into its stretch;

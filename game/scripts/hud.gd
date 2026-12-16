@@ -21,6 +21,7 @@ var modal: Control
 var cards: Array = []
 var tags: Array = []
 var deck_view: Control = null
+var deck_counts := ""  # the pile counts line on the battle deck viewer
 var deck_open := false    # the DECK viewer is up (it waits on nothing, so Esc may close it)
 var hand_x0 := 270.0      # left edge of the hand, so the action meter can sit beside it
 var coach_queue: Array = []  # N1/N5: [who, title, text] pages waiting for a quiet player turn
@@ -591,19 +592,48 @@ func show_deck() -> void:
 	bg.kind = "deck"
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal.add_child(bg)
+	# three piles, each labelled: the draw pile sorted (its order stays a secret), the hand, then
+	# what's been played. Cards shrink to fit, so a 40-card deck never runs under the buttons.
+	var by_name := func(a, c): return Data.card(a).name < Data.card(c).name
+	var draw_p: Array = u.draw.duplicate()
+	draw_p.sort_custom(by_name)
+	var hand_p: Array = u.hand.filter(func(c): return not c.get("od", false))
 	var all: Array = []
-	all.append_array(u.draw)
-	all.append_array(u.hand.filter(func(c): return not c.get("od", false)))
-	all.append_array(u.disc)
+	var tags: Array = []
+	for pile in [[draw_p, "DRAW"], [hand_p, "HAND"], [u.disc, "PLAYED"]]:
+		for c in pile[0]:
+			all.append(c)
+			tags.append(pile[1])
+	deck_counts = "DRAW PILE %d   IN HAND %d   PLAYED %d   PLAYED CARDS SHUFFLE BACK IN WHEN THE DRAW PILE RUNS OUT" % [draw_p.size(), hand_p.size(), u.disc.size()]
 	var cw := 84.0
+	var ch := 116.0
 	var per_row := 8
+	var pitch := 124.0
+	if all.size() > 48:
+		cw = 48.0; ch = 64.0; per_row = 14; pitch = 68.0
+	elif all.size() > 30:
+		cw = 58.0; ch = 78.0; per_row = 12; pitch = 82.0
+	elif all.size() > 16:
+		cw = 68.0; ch = 92.0; per_row = 10; pitch = 100.0
+	# right of the soldier figure (x 130 on), centred in what's left
+	var gx := 130.0 + (760.0 - (per_row * (cw + 6) - 6)) / 2.0
 	for i in all.size():
 		var cv := CardView.new()
 		cv.opt = all[i]
-		cv.size = Vector2(cw, 116)
-		cv.position = Vector2(150 + (i % per_row) * (cw + 6), 150 + (i / per_row) * 124)
-		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cv.size = Vector2(cw, ch)
+		cv.position = Vector2(gx + (i % per_row) * (cw + 6), 166 + (i / per_row) * pitch)
+		cv.mini = all.size() > 16
+		# a mini card shows its rules on hover; full-size ones already show them
+		cv.mouse_filter = Control.MOUSE_FILTER_PASS if cv.mini else Control.MOUSE_FILTER_IGNORE
+		if i == 0 or tags[i] != tags[i - 1]:
+			cv.label_top = tags[i]
+		# past four rows the rest would run under the buttons: say how many more there are
+		if cv.position.y + ch > 500:
+			cv.queue_free()
+			deck_counts += "    +%d MORE" % (all.size() - i)
+			break
 		modal.add_child(cv)
+	bg.foot = deck_counts
 	var close := PixButton.new()
 	close.text = "CLOSE"
 	close.color = Color("ffb23e")
@@ -1275,9 +1305,13 @@ class ModalBG extends Control:
 	var who = null
 	var kind := ""
 	var banish := false
+	var foot := ""          # the deck viewer's pile counts
 	var views: Array = []   # the option cards, so a level-up can say what the hovered one changes
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
+	static func title_level(t: String) -> int:
+		## "ROOK  LEVEL 9  (1 OF 3)" > 9: the number after LEVEL, not the queue count at the end
+		return t.get_slice("LEVEL ", 1).get_slice(" ", 0).to_int() if t.contains("LEVEL ") else 0
 	func _process(_d: float) -> void:
 		queue_redraw()
 	func _draw() -> void:
@@ -1306,7 +1340,7 @@ class ModalBG extends Control:
 			var t := Time.get_ticks_msec() / 160
 			Art.draw_char(self, who.sheet, "cheer", t % 2, Vector2(170, 360), 1, false, 0, 1.0, 0, false, 2.5)
 			# the title names the level being picked for (it can trail the soldier's level when several queue up)
-			var lv: int = title.get_slice(" ", title.get_slice_count(" ") - 1).to_int() if kind == "level" else 0
+			var lv: int = title_level(title) if kind == "level" else 0
 			Art.text(self, "LV %d" % (lv if lv > 0 else who.s.lvl), Vector2(170, 384), 16, Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER)
 		if kind == "level" and who != null and who is Unit:
 			draw_now(who)
@@ -1314,10 +1348,12 @@ class ModalBG extends Control:
 			# a plate under the two help lines: without it they run over the squad's tags below the box
 			var hw := Art.text_width("REROLL (one token, also good at the gunsmith) deals three new options.  BANISH removes one option from this soldier's pool for the run.", 16, true)
 			draw_rect(Rect2(480 - hw / 2 - 8, 435, hw + 16, 33), Color(0.05, 0.035, 0.03, 0.92))
-			Art.text(self, "Abilities follow the soldier's two specialist paths (gold label): MINOR, then MAJOR, then CAPSTONE.", Vector2(480, 448), 16, Color("c9bfa8"), HORIZONTAL_ALIGNMENT_CENTER, 2, true)
+			Art.text(self, "Abilities come from the soldier's specialist paths (gold label): MINOR, then MAJOR, then CAPSTONE.", Vector2(480, 448), 16, Color("c9bfa8"), HORIZONTAL_ALIGNMENT_CENTER, 2, true)
 			Art.text(self, "REROLL (one token, also good at the gunsmith) deals three new options.  BANISH removes one option from this soldier's pool for the run.", Vector2(480, 463), 16, Color("c9bfa8"), HORIZONTAL_ALIGNMENT_CENTER, 2, true)
 		elif who != null and kind == "deck":
 			Art.draw_char(self, who.sheet, "idle", (Time.get_ticks_msec() / 200) % 4, Vector2(100, 200), 1, false, 0, 1.0, 0, true, 2.0)
+			if foot != "":
+				Art.text(self, foot, Vector2(510, 150), 8, Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER, 1)
 
 	func draw_now(u: Unit) -> void:
 		## A level-up's mini loadout, right of the options: what the soldier has now, and what the

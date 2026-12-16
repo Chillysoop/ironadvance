@@ -430,7 +430,7 @@ func synergies(s: Dictionary) -> Array:
 				continue
 			var cards: Array = s.deck.filter(func(c): return c.key == rule.card and not c.has("src"))
 			var epic: bool = cards.any(func(c): return Data.tier_of(c) >= 3)
-			var into: Dictionary = Data.CARDS[rule.into]
+			var into: Dictionary = Data.card(rule.into)
 			var now := "READY: the Workshop can evolve your Epic %s now." % Data.CARDS[rule.card].name if epic else (
 				"Polish a %s to Epic first." % Data.CARDS[rule.card].name if cards.size() else "No %s in this deck yet." % Data.CARDS[rule.card].name)
 			out.append({"kind": "evo", "name": "EVOLVE " + into.name.to_upper(), "prog": "READY" if epic else "", "done": epic,
@@ -1371,7 +1371,7 @@ func medals(st: Dictionary) -> Array:
 	if st.get("kia", 0) == 0:
 		out.append(["FLAWLESS", "Nobody went down"])
 	if st.get("rounds", 99) <= segs * 2 + 2:
-		out.append(["BLITZ", "Done in %d rounds or fewer" % (segs * 2 + 2)])
+		out.append(["SWIFT", "Done in %d rounds or fewer" % (segs * 2 + 2)])
 	if st.get("pows_total", 0) > 0 and st.get("pows", 0) >= st.pows_total:
 		out.append(["LIBERATOR", "Every POW freed"])
 	if st.get("max_alert", 10) < 6:

@@ -747,7 +747,7 @@ class PickQueue extends Control:
 			return "%s %s" % [Data.tier_name(o.tier).capitalize(), Data.CARDS[o.key].name]
 		return o.name
 	func opt_text(o: Dictionary) -> String:
-		return Data.CARDS[o.key].text if o.kind == "card" else o.text
+		return Data.card(o).text if o.kind == "card" else o.text
 	func _draw() -> void:
 		draw_rect(Rect2(0, 0, 960, 540), Color("101418"))
 		if cur.is_empty():

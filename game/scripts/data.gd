@@ -50,19 +50,19 @@ const GUNS := {
 # rarity: base tier of the card (0 common, 1 uncommon, 2 rare, 5 overdrive, never offered)
 # "up" holds the changes the first tier-up of a card gets; later tiers scale it further.
 const CARDS := {
-	"rifle": {"name": "Rifle Shot", "type": "AIM", "cost": 1, "dmg": [6, 8], "range": FULL_RANGE, "gun": "rifle", "bounce": 1, "sway": 0.035, "text": "Ricochets once.", "rarity": 0, "up": {"dmg": [8, 10]}},
-	"burst": {"name": "Burst Fire", "type": "AIM", "cost": 2, "dmg": [5, 7], "shots": 3, "range": FULL_RANGE, "gun": "smg", "bounce": 1, "sway": 0.05, "spread": 0.04, "text": "Three rounds. Recoil spreads them.", "rarity": 1, "up": {"shots": 4}},
-	"pistol": {"name": "Sidearm", "type": "AIM", "cost": 1, "dmg": [4, 5], "range": FULL_RANGE, "gun": "pistol", "bounce": 2, "sway": 0.022, "text": "Steady. Ricochets twice.", "rarity": 0, "up": {"dmg": [5, 7], "bounce": 3}},
+	"rifle": {"name": "Rifle Shot", "type": "AIM", "cost": 1, "dmg": [6, 8], "range": FULL_RANGE, "gun": "rifle", "bounce": 1, "sway": 0.035, "text": "Ricochets {bounce:x}.", "rarity": 0, "up": {"dmg": [8, 10]}},
+	"burst": {"name": "Burst Fire", "type": "AIM", "cost": 2, "dmg": [5, 7], "shots": 3, "range": FULL_RANGE, "gun": "smg", "bounce": 1, "sway": 0.05, "spread": 0.04, "text": "{shots:W} rounds. Recoil spreads them.", "rarity": 1, "up": {"shots": 4}},
+	"pistol": {"name": "Sidearm", "type": "AIM", "cost": 1, "dmg": [4, 5], "range": FULL_RANGE, "gun": "pistol", "bounce": 2, "sway": 0.022, "text": "Steady. Ricochets {bounce:x}.", "rarity": 0, "up": {"dmg": [5, 7], "bounce": 3}},
 	"snipe": {"name": "Long Shot", "type": "AIM", "cost": 2, "dmg": [14, 18], "range": FULL_RANGE, "gun": "sniper", "bounce": 1, "sway": 0.007, "pierce": true, "still": true, "chip": 5, "text": "Pierces bodies. Sways 4x if you moved.", "rarity": 2, "up": {"dmg": [17, 22]}},
-	"shotgun": {"name": "Shotgun", "type": "AIM", "cost": 1, "dmg": [3, 4], "pellets": 6, "range": FULL_RANGE, "gun": "shotgun", "bounce": 0, "sway": 0.02, "spread": 0.16, "knock": 5, "text": "Six pellets that fan out. Launches targets.", "rarity": 1, "up": {"pellets": 8}},
-	"hmg": {"name": "Heavy MG", "type": "AIM", "cost": 1, "dmg": [3, 3], "shots": 5, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.06, "spread": 0.07, "text": "Five rounds of spray. Shreds wood.", "rarity": 2, "up": {"shots": 7}},
+	"shotgun": {"name": "Shotgun", "type": "AIM", "cost": 1, "dmg": [3, 4], "pellets": 6, "range": FULL_RANGE, "gun": "shotgun", "bounce": 0, "sway": 0.02, "spread": 0.16, "knock": 5, "text": "{pellets:W} pellets that fan out. Launches targets.", "rarity": 1, "up": {"pellets": 8}},
+	"hmg": {"name": "Heavy MG", "type": "AIM", "cost": 1, "dmg": [3, 3], "shots": 5, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.06, "spread": 0.07, "text": "{shots:W} rounds of spray. Shreds wood.", "rarity": 2, "up": {"shots": 7}},
 	"frag": {"name": "Frag Grenade", "type": "ARC", "cost": 1, "radius": 36, "dmg": 11, "fuse": 150, "bounce": true, "wind": 1.0, "text": "Bounces. 2.5s fuse.", "rarity": 0, "up": {"dmg": 14, "radius": 42}},
-	"clusterfrag": {"name": "Cluster Frag", "type": "ARC", "cost": 2, "radius": 30, "dmg": 11, "fuse": 120, "bounce": true, "wind": 1.0, "cluster": 3, "text": "Bursts into three bouncing bomblets.", "rarity": 2, "up": {"cluster": 5}},
+	"clusterfrag": {"name": "Cluster Frag", "type": "ARC", "cost": 2, "radius": 30, "dmg": 11, "fuse": 120, "bounce": true, "wind": 1.0, "cluster": 3, "text": "Bursts into {cluster:w} bouncing bomblets.", "rarity": 2, "up": {"cluster": 5}},
 	"mortar": {"name": "Mortar Shell", "type": "ARC", "cost": 2, "radius": 50, "dmg": 15, "wind": 1.6, "text": "Explodes on impact. Heavy wind drift.", "rarity": 1, "up": {"dmg": 19, "radius": 58}},
 	"smoke": {"name": "Smoke Can", "type": "ARC", "cost": 1, "smoke": true, "srad": 64.0, "sturns": 2, "wind": 1.0, "text": "Enemies cannot see through it.", "rarity": 1, "up": {"srad": 92.0, "sturns": 3}},
 	"beacon": {"name": "Airstrike Beacon", "type": "ARC", "cost": 3, "beacon": true, "wind": 0.6, "text": "Bombs hit around it at the start of the enemy phase.", "bombs": 3, "rarity": 2, "up": {"bombs": 5}},
 	"bazooka": {"name": "Bazooka", "type": "LINE", "cost": 2, "radius": 34, "dmg": 17, "speed": 10.0, "text": "Straight rocket. Big knockback.", "rarity": 1, "up": {"dmg": 21, "radius": 40}},
-	"rocket": {"name": "Rocket Pod", "type": "LINE", "cost": 2, "radius": 24, "dmg": 8, "speed": 11.0, "count": 3, "text": "Three rockets in a spread.", "rarity": 2, "up": {"count": 4}},
+	"rocket": {"name": "Rocket Pod", "type": "LINE", "cost": 2, "radius": 24, "dmg": 8, "speed": 11.0, "count": 3, "text": "{count:W} rockets in a spread.", "rarity": 2, "up": {"count": 4}},
 	"grapple": {"name": "Grapple Hook", "type": "LINE", "cost": 1, "grapple": true, "range": 280, "text": "Zip onto a ledge or roof in reach.", "rarity": 1, "up": {"range": 400}},
 	# every soldier carries Hop: it is handed out each turn and never sits in a deck
 	"hop": {"name": "Hop", "type": "LINE", "cost": 1, "jump": true, "jpow": 0.62, "hop": true, "pool": false, "text": "Everyone has one. Jump a short gap or up a wall about head high. Works with no movement left; uses up the rest. Next to a squadmate: a leg-up jumps higher.", "rarity": 0},
@@ -79,17 +79,17 @@ const CARDS := {
 	"stim": {"name": "Stim Shot", "type": "ALLY", "cost": 0, "energy": 1, "range": 110, "text": "+1 energy to a squadmate. Costs them 3 HP.", "rarity": 1, "up": {"range": 200}},
 	"digin": {"name": "Dig In", "type": "SELF", "cost": 1, "armor": 6, "text": "Armor until your next turn.", "rarity": 0, "up": {"armor": 10}},
 	# B1 sidearms: one is always in hand once per turn, outside the deck, like Hop
-	"sa_pistol": {"name": "Holdout Pistol", "type": "AIM", "cost": 0, "dmg": [2, 3], "range": FULL_RANGE, "gun": "pistol", "bounce": 1, "sway": 0.022, "sidearm": true, "pool": false, "text": "SIDEARM: free once a turn. Ricochets once.", "rarity": 0},
+	"sa_pistol": {"name": "Holdout Pistol", "type": "AIM", "cost": 0, "dmg": [2, 3], "range": FULL_RANGE, "gun": "pistol", "bounce": 1, "sway": 0.022, "sidearm": true, "pool": false, "text": "SIDEARM: free once a turn. Ricochets {bounce:x}.", "rarity": 0},
 	"sa_knife": {"name": "Combat Knife", "type": "MELEE", "cost": 0, "dmg": [5, 6], "range": 36, "knock": 4, "sidearm": true, "pool": false, "text": "SIDEARM: free once a turn. Never misses.", "rarity": 1},
 	"sa_chainsaw": {"name": "Chainsaw", "type": "MELEE", "cost": 1, "dmg": [11, 13], "range": 40, "knock": 1.5, "sidearm": true, "pool": false, "text": "SIDEARM: once a turn. Chews in deep and barely knocks them back.", "rarity": 2},
 	"sa_law": {"name": "LAW", "type": "LINE", "cost": 0, "radius": 34, "dmg": 14, "speed": 11.0, "sidearm": true, "law": true, "pool": false, "text": "SIDEARM: one free rocket. Comes back at the next camp.", "rarity": 2},
 	# O2: the Rambo Bow, a fresh arrow every turn for whoever took it off the elite bowman
-	"vomit": {"name": "Zombie Vomit", "type": "LINE", "cost": 0, "radius": 60, "dmg": 22, "speed": 9.0, "pool": false, "text": "ZOMBIE: a huge gout of vomit straight at the cursor. Blast 60.", "rarity": 3},
+	"vomit": {"name": "Zombie Vomit", "type": "LINE", "cost": 0, "radius": 60, "dmg": 22, "speed": 9.0, "pool": false, "text": "ZOMBIE: a huge gout of vomit straight at the cursor. Blast {radius:m}.", "rarity": 3},
 	"monkeyclimb": {"name": "Monkey Climb", "type": "LINE", "cost": 0, "grapple": true, "range": 400, "pool": false, "text": "MONKEY: scale any wall or roof in reach.", "rarity": 2},
 	"rambobow": {"name": "Rambo Bow", "type": "ARC", "cost": 1, "radius": 46, "dmg": 14, "wind": 0.4, "bow": true, "pool": false, "text": "An explosive arrow that bursts on impact. A fresh one every turn this level. Every Jackal hunts the archer.", "rarity": 3},
 	# B6: the free card a soldier gets standing at a mounted M2
-	"mounted": {"name": "Mounted M2", "type": "AIM", "cost": 0, "dmg": [3, 4], "shots": 6, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.02, "spread": 0.05, "mounted": true, "pool": false, "text": "Free while you stand at the gun. Six heavy rounds, no kick. Once a turn.", "rarity": 2},
-	"roll": {"name": "Combat Roll", "type": "LINE", "cost": 1, "roll": true, "dist": 150, "text": "Roll up to 7.5m without using movement. Fits through crawl-height gaps, and the next Jackal shot at you goes over your head.", "rarity": 0, "up": {"dist": 210}},
+	"mounted": {"name": "Mounted M2", "type": "AIM", "cost": 0, "dmg": [3, 4], "shots": 6, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.02, "spread": 0.05, "mounted": true, "pool": false, "text": "Free while you stand at the gun. {shots:W} heavy rounds, no kick. Once a turn.", "rarity": 2},
+	"roll": {"name": "Combat Roll", "type": "LINE", "cost": 1, "roll": true, "dist": 150, "text": "Roll up to {dist:m} without using movement. Fits through crawl-height gaps, and the next Jackal shot at you goes over your head.", "rarity": 0, "up": {"dist": 210}},
 	"sprint": {"name": "Sprint", "type": "SELF", "cost": 1, "move": 130, "text": "Extra movement this turn.", "rarity": 0, "up": {"move": 190}},
 	"dash": {"name": "Dash", "type": "SELF", "cost": 0, "move": 80, "text": "A quick burst of movement.", "rarity": 0, "up": {"move": 120}},
 	"overwatch": {"name": "Overwatch", "type": "SELF", "cost": 1, "overwatch": true, "ow": 1, "text": "Fire at the first enemies that move into view.", "rarity": 1, "up": {"ow": 2}},
@@ -98,10 +98,10 @@ const CARDS := {
 	"tagshot": {"name": "Tag Round", "type": "AIM", "cost": 0, "dmg": [1, 2], "range": FULL_RANGE, "gun": "rifle", "bounce": 1, "sway": 0.02, "mark": true, "text": "Marks what it hits. The next hit on a marked target crits.", "rarity": 1, "up": {"dmg": [3, 4], "bounce": 2}},
 	"gasnade": {"name": "Gas Canister", "type": "ARC", "cost": 1, "gas": true, "srad": 56.0, "sturns": 3, "wind": 1.0, "text": "A toxic cloud that drifts with the wind. Fire or a blast inside it explodes.", "rarity": 1, "up": {"srad": 76.0, "sturns": 4}},
 	# archetype cards (Phase 4)
-	"bankshot": {"name": "Bank Shot", "type": "AIM", "cost": 1, "dmg": [4, 5], "range": FULL_RANGE, "gun": "pistol", "bounce": 3, "sway": 0.025, "bankdmg": 3, "text": "+3 damage for every bounce before it hits.", "rarity": 1, "up": {"bankdmg": 5}},
-	"holdbreath": {"name": "Hold Breath", "type": "SELF", "cost": 1, "breath": 6, "text": "Your next AIM card has no sway and +6 damage.", "rarity": 1, "up": {"breath": 9}},
-	"fanhammer": {"name": "Fan the Hammer", "type": "AIM", "cost": 1, "dmg": [3, 4], "shots": 3, "range": FULL_RANGE, "gun": "pistol", "bounce": 1, "sway": 0.03, "spread": 0.1, "text": "Three wild pistol shots.", "rarity": 1, "up": {"shots": 4}},
-	"quickdraw": {"name": "Quickdraw", "type": "SELF", "cost": 0, "draw": 2, "text": "Draw 2 cards.", "rarity": 1, "up": {"draw": 3}},
+	"bankshot": {"name": "Bank Shot", "type": "AIM", "cost": 1, "dmg": [4, 5], "range": FULL_RANGE, "gun": "pistol", "bounce": 3, "sway": 0.025, "bankdmg": 3, "text": "+{bankdmg} damage for every bounce before it hits.", "rarity": 1, "up": {"bankdmg": 5}},
+	"holdbreath": {"name": "Hold Breath", "type": "SELF", "cost": 1, "breath": 6, "text": "Your next AIM card has no sway and +{breath} damage.", "rarity": 1, "up": {"breath": 9}},
+	"fanhammer": {"name": "Fan the Hammer", "type": "AIM", "cost": 1, "dmg": [3, 4], "shots": 3, "range": FULL_RANGE, "gun": "pistol", "bounce": 1, "sway": 0.03, "spread": 0.1, "text": "{shots:W} wild pistol shots.", "rarity": 1, "up": {"shots": 4}},
+	"quickdraw": {"name": "Quickdraw", "type": "SELF", "cost": 0, "draw": 2, "text": "Draw {draw} cards.", "rarity": 1, "up": {"draw": 3}},
 	"hotshot": {"name": "Hot Shot", "type": "ALLY", "cost": 1, "adrshot": 40, "range": 140, "text": "A squadmate gains adrenaline.", "rarity": 1, "up": {"adrshot": 60}},
 	"flashbang": {"name": "Flashbang", "type": "ARC", "cost": 1, "radius": 52, "dmg": 2, "fuse": 70, "bounce": true, "wind": 1.0, "flash": true, "text": "Stuns every Jackal in the blast. Barely hurts.", "rarity": 2, "up": {"radius": 66}},
 	"dartpistol": {"name": "Dart Pistol", "type": "AIM", "cost": 1, "dmg": [2, 3], "range": FULL_RANGE, "gun": "pistol", "bounce": 1, "sway": 0.02, "toxic": true, "text": "Poisons what it hits: Toxic for 3 rounds.", "rarity": 1, "up": {"dmg": [4, 5]}},
@@ -113,8 +113,8 @@ const CARDS := {
 	"taunt": {"name": "Taunt", "type": "SELF", "cost": 0, "taunt": true, "text": "Every Jackal with a shot at you takes it next phase.", "rarity": 1, "up": {"armor": 4}},
 	"suppress": {"name": "Suppressing Fire", "type": "AIM", "cost": 1, "dmg": [2, 2], "shots": 5, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.06, "spread": 0.09, "supp": true, "text": "Everything hit is Suppressed.", "rarity": 1, "up": {"shots": 7}},
 	# weapon cards: only come from equipped weapons (G1)
-	"carbine": {"name": "Carbine Burst", "type": "AIM", "cost": 1, "dmg": [4, 5], "shots": 2, "range": FULL_RANGE, "gun": "smg", "bounce": 1, "sway": 0.04, "spread": 0.05, "text": "Two quick rounds.", "rarity": 0, "pool": false, "up": {"shots": 3}},
-	"huntshot": {"name": "Hunting Round", "type": "AIM", "cost": 1, "dmg": [8, 10], "range": FULL_RANGE, "gun": "rifle", "bounce": 1, "sway": 0.03, "text": "Heavy round. Ricochets once.", "rarity": 0, "pool": false, "up": {"dmg": [10, 13]}},
+	"carbine": {"name": "Carbine Burst", "type": "AIM", "cost": 1, "dmg": [4, 5], "shots": 2, "range": FULL_RANGE, "gun": "smg", "bounce": 1, "sway": 0.04, "spread": 0.05, "text": "{shots:W} quick rounds.", "rarity": 0, "pool": false, "up": {"shots": 3}},
+	"huntshot": {"name": "Hunting Round", "type": "AIM", "cost": 1, "dmg": [8, 10], "range": FULL_RANGE, "gun": "rifle", "bounce": 1, "sway": 0.03, "text": "Heavy round. Ricochets {bounce:x}.", "rarity": 0, "pool": false, "up": {"dmg": [10, 13]}},
 	# letter weapons: temporary cards picked up in the field (L2)
 	"flameshot": {"name": "Flame Shot", "type": "AIM", "cost": 1, "dmg": [2, 3], "pellets": 7, "range": FULL_RANGE, "gun": "shotgun", "bounce": 0, "sway": 0.02, "spread": 0.12, "knock": 2, "chip": 7, "burn": true, "text": "A gout of fire. Chews wood.", "rarity": 2, "pool": false},
 	"lasergun": {"name": "Laser Gun", "type": "AIM", "cost": 1, "dmg": [9, 11], "range": FULL_RANGE, "gun": "sniper", "bounce": 3, "sway": 0.0, "pierce": true, "chip": 2, "text": "Pierces and bounces. No sway.", "rarity": 2, "pool": false},
@@ -123,12 +123,12 @@ const CARDS := {
 	"dropshot": {"name": "Drop Shot", "type": "ARC", "cost": 1, "radius": 38, "dmg": 14, "fuse": 200, "bounce": true, "wind": 0.3, "text": "A heavy bomb that bounces along the ground, then blows.", "rarity": 2, "pool": false},
 	"thundershot": {"name": "Thunder Shot", "type": "LINE", "cost": 1, "radius": 40, "dmg": 18, "speed": 7.0, "homing": true, "text": "A big rocket that hunts the nearest enemy.", "rarity": 3, "pool": false},
 	"zantetsu": {"name": "Zantetsu Slash", "type": "MELEE", "cost": 1, "dmg": [16, 20], "range": 56, "knock": 9, "sweep": true, "text": "One sweep cuts every body in reach and the ground in front.", "rarity": 3, "pool": false},
-	"superhmg": {"name": "Super HMG", "type": "AIM", "cost": 1, "dmg": [4, 5], "shots": 8, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.03, "spread": 0.05, "pierce": true, "chip": 4, "text": "Eight piercing heavy rounds.", "rarity": 3, "pool": false},
+	"superhmg": {"name": "Super HMG", "type": "AIM", "cost": 1, "dmg": [4, 5], "shots": 8, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.03, "spread": 0.05, "pierce": true, "chip": 4, "text": "{shots:W} piercing heavy rounds.", "rarity": 3, "pool": false},
 	# mid and late weapon cards: only come from the guns of the same name (ITEMS "from")
-	"bullpup": {"name": "Bullpup Burst", "type": "AIM", "cost": 1, "dmg": [5, 6], "shots": 2, "range": FULL_RANGE, "gun": "rifle", "bounce": 1, "sway": 0.03, "spread": 0.03, "text": "Two accurate rifle rounds.", "rarity": 1, "pool": false, "up": {"shots": 3}},
+	"bullpup": {"name": "Bullpup Burst", "type": "AIM", "cost": 1, "dmg": [5, 6], "shots": 2, "range": FULL_RANGE, "gun": "rifle", "bounce": 1, "sway": 0.03, "spread": 0.03, "text": "{shots:W} accurate rifle rounds.", "rarity": 1, "pool": false, "up": {"shots": 3}},
 	"m79": {"name": "M79 Shell", "type": "ARC", "cost": 1, "radius": 36, "dmg": 12, "wind": 0.5, "text": "Explodes on impact. Barely drifts.", "rarity": 1, "pool": false, "up": {"dmg": 15, "radius": 42}},
 	"railshot": {"name": "Rail Slug", "type": "AIM", "cost": 2, "dmg": [22, 28], "range": FULL_RANGE, "gun": "sniper", "bounce": 0, "sway": 0.0, "pierce": true, "phase": true, "text": "No sway. Passes through walls and every body in the line.", "rarity": 2, "pool": false, "up": {"dmg": [27, 34]}},
-	"minigun": {"name": "Mini-Gun", "type": "AIM", "cost": 2, "dmg": [3, 4], "shots": 10, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.04, "spread": 0.07, "chip": 3, "text": "Ten rounds. Shreds wood and cover.", "rarity": 2, "pool": false, "up": {"shots": 13}},
+	"minigun": {"name": "Mini-Gun", "type": "AIM", "cost": 2, "dmg": [3, 4], "shots": 10, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.04, "spread": 0.07, "chip": 3, "text": "{shots:W} rounds. Shreds wood and cover.", "rarity": 2, "pool": false, "up": {"shots": 13}},
 	# overdrives: unlocked by full adrenaline, free, single use
 	"ricochet": {"name": "Ricochet Round", "type": "AIM", "cost": 0, "od": true, "dmg": [16, 20], "range": FULL_RANGE, "gun": "sniper", "bounce": 5, "sway": 0.0, "pierce": true, "chip": 5, "text": "Five bounces. Pierces every body it meets.", "rarity": 5},
 	"surge": {"name": "Adrenal Surge", "type": "SELF", "cost": 0, "od": true, "surge": true, "range": 240, "text": "Squad within 12m: heal 10, +1 energy, +4m move.", "rarity": 5},
@@ -157,14 +157,14 @@ const CARDS := {
 	"firestorm": {"name": "Firestorm", "type": "ARC", "cost": 0, "od": true, "duo": true, "radius": 52, "dmg": 16, "wind": 0.8, "burnblast": true, "fuelgas": true, "text": "Hex's gas, Vee's match: a huge burning FUEL-AIR blast.", "rarity": 5},
 	"slugcall": {"name": "SV-001 Slug", "type": "SELF", "cost": 0, "od": true, "slug": true, "text": "Call in the Metal Slug for a round. It rolls forward crushing Jackals and shells them.", "rarity": 5},
 	# evolutions (M4): Epic+ card plus a specific kit
-	"heavym": {"name": "Heavy Machine Gun", "type": "AIM", "cost": 1, "dmg": [4, 4], "shots": 8, "range": FULL_RANGE, "gun": "mg", "bounce": 1, "sway": 0.04, "spread": 0.05, "pierce": true, "text": "H! Eight piercing rounds.", "rarity": 3, "pool": false},
+	"heavym": {"name": "Heavy Machine Gun", "type": "AIM", "cost": 1, "dmg": [4, 4], "shots": 8, "range": FULL_RANGE, "gun": "mg", "bounce": 1, "sway": 0.04, "spread": 0.05, "pierce": true, "text": "H! {shots:W} piercing rounds.", "rarity": 3, "pool": false},
 	"firebomb": {"name": "Fire Bomb", "type": "ARC", "cost": 1, "radius": 46, "dmg": 15, "wind": 1.0, "burnblast": true, "text": "Blows on impact and sets everything Burning.", "rarity": 3, "pool": false},
 	# N2 Bolt, Combat Engineer: builds into the terrain
 	"sandbags": {"name": "Sandbags", "type": "ARC", "cost": 1, "build": "wall", "bw": 24, "bh": 20, "wind": 0.6, "text": "Throw a sandbag pack. A wall stacks up where it lands.", "rarity": 0, "up": {"bw": 32, "bh": 26}},
 	"sentry": {"name": "Sentry Gun", "type": "ARC", "cost": 2, "build": "sentry", "shp": 14, "sdmg": [4, 5], "wind": 0.4, "text": "Deploys a turret where it lands. At the end of your turn it shoots the nearest Jackal along its laser.", "rarity": 1, "up": {"shp": 20, "sdmg": [5, 7]}},
 	"girder": {"name": "Girder", "type": "LINE", "cost": 1, "girder": true, "reach": 320, "gw": 56, "text": "Bolt a steel beam in place at the cursor, even in mid-air. Shoot its bolt and it drops and crushes.", "rarity": 1, "up": {"gw": 76}},
 	"jumppad": {"name": "Jump Pad", "type": "ARC", "cost": 1, "build": "pad", "pw": 28, "wind": 0.6, "text": "Throw a rubber pad. Soldiers and grenades bounce high off it.", "rarity": 0, "up": {"pw": 44}},
-	"rivetgun": {"name": "Rivet Gun", "type": "AIM", "cost": 1, "dmg": [3, 4], "shots": 3, "range": FULL_RANGE, "gun": "smg", "bounce": 0, "sway": 0.03, "spread": 0.04, "chip": 3, "text": "Three rivets. Punch through wood.", "rarity": 0, "up": {"shots": 4}},
+	"rivetgun": {"name": "Rivet Gun", "type": "AIM", "cost": 1, "dmg": [3, 4], "shots": 3, "range": FULL_RANGE, "gun": "smg", "bounce": 0, "sway": 0.03, "spread": 0.04, "chip": 3, "text": "{shots:W} rivets. Punch through wood.", "rarity": 0, "up": {"shots": 4}},
 	"wrench": {"name": "Big Wrench", "type": "MELEE", "cost": 1, "dmg": [7, 9], "range": 38, "knock": 7, "text": "A heavy swing. Knocks them off their feet.", "rarity": 0, "up": {"dmg": [10, 12]}},
 	"weld": {"name": "Weld Plate", "type": "ALLY", "cost": 1, "plate": 7, "range": 120, "text": "Bolt a steel plate onto a squadmate: armor until your next turn.", "rarity": 1, "up": {"plate": 11}},
 	"fortify": {"name": "Fortify", "type": "SELF", "cost": 0, "od": true, "fortify": 8, "range": 220, "text": "Squad within 11m: 8 armor and a concrete wall in front of each of them.", "rarity": 5},
@@ -187,16 +187,16 @@ const CARDS := {
 	"meddog": {"name": "Med Dog", "type": "SELF", "cost": 0, "od": true, "duo": true, "meddog": 12, "text": "Rex runs Hex's kit to everyone: heal 12 each and +1 energy.", "rarity": 5},
 	"k9strike": {"name": "K9 Strike", "type": "SELF", "cost": 0, "od": true, "duo": true, "hounds": 3, "hmark": true, "text": "Dogs pin three Jackals and Mark them, and Moss gets a free Long Shot.", "rarity": 5},
 	# N3 Gears, Slug Pilot, and R1 hijacked vehicles: "mech" cards only work from inside a vehicle
-	"vulcan": {"name": "Vulcan", "type": "AIM", "cost": 1, "mech": true, "dmg": [2, 3], "shots": 6, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.04, "spread": 0.05, "text": "VEHICLE: the twin machine gun. Six rounds.", "rarity": 0, "up": {"shots": 8}},
-	"mcannon": {"name": "Walker Cannon", "type": "LINE", "cost": 2, "mech": true, "radius": 34, "dmg": 14, "speed": 9.0, "text": "VEHICLE: a shell straight at the cursor. Blast 34.", "rarity": 1, "up": {"dmg": 18}},
+	"vulcan": {"name": "Vulcan", "type": "AIM", "cost": 1, "mech": true, "dmg": [2, 3], "shots": 6, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.04, "spread": 0.05, "text": "VEHICLE: the twin machine gun. {shots:W} rounds.", "rarity": 0, "up": {"shots": 8}},
+	"mcannon": {"name": "Walker Cannon", "type": "LINE", "cost": 2, "mech": true, "radius": 34, "dmg": 14, "speed": 9.0, "text": "VEHICLE: a shell straight at the cursor. Blast {radius:m}.", "rarity": 1, "up": {"dmg": 18}},
 	"stomp": {"name": "Stomp", "type": "MELEE", "cost": 1, "mech": true, "dmg": [9, 11], "range": 34, "knock": 3, "stun": true, "text": "VEHICLE: crush a Jackal next to you. Stuns.", "rarity": 0, "up": {"dmg": [12, 14]}},
-	"eject": {"name": "Eject!", "type": "LINE", "cost": 0, "mech": true, "eject": true, "radius": 56, "dmg": 20, "text": "VEHICLE: bail out. The empty vehicle charges where you aim and explodes. Blast 56.", "rarity": 1, "up": {"dmg": 26}},
-	"tankshell": {"name": "Tank Shell", "type": "LINE", "cost": 1, "mech": true, "radius": 42, "dmg": 15, "speed": 8.0, "text": "VEHICLE: the tank's main gun. Blast 42.", "rarity": 1},
+	"eject": {"name": "Eject!", "type": "LINE", "cost": 0, "mech": true, "eject": true, "radius": 56, "dmg": 20, "text": "VEHICLE: bail out. The empty vehicle charges where you aim and explodes. Blast {radius:m}.", "rarity": 1, "up": {"dmg": 26}},
+	"tankshell": {"name": "Tank Shell", "type": "LINE", "cost": 1, "mech": true, "radius": 42, "dmg": 15, "speed": 8.0, "text": "VEHICLE: the tank's main gun. Blast {radius:m}.", "rarity": 1},
 	"patchjob": {"name": "Patch Job", "type": "SELF", "cost": 2, "patch": true, "text": "On foot: climb back into a rebuilt walker at full HP.", "rarity": 1, "up": {"cost": 1}},
 	"bigslug": {"name": "Big Slug", "type": "SELF", "cost": 0, "od": true, "slug": true, "slugturns": 2, "text": "The SV-001 drops in and Gears drives it for two rounds.", "rarity": 5},
 	"missilepod": {"name": "Missile Pod", "type": "LINE", "cost": 0, "od": true, "count": 6, "radius": 26, "dmg": 9, "speed": 7.0, "text": "Six rockets in a spread at the cursor.", "rarity": 5},
-	"tankbuster": {"name": "Tank Buster", "type": "LINE", "cost": 0, "od": true, "radius": 64, "dmg": 28, "speed": 9.0, "text": "One huge shell. Blast 64.", "rarity": 5},
-	"fullsend": {"name": "Full Send", "type": "LINE", "cost": 0, "od": true, "eject": true, "rebuild": true, "radius": 90, "dmg": 30, "text": "The walker charges and blows with a 90 blast, and a fresh one is waiting for Gears.", "rarity": 5},
+	"tankbuster": {"name": "Tank Buster", "type": "LINE", "cost": 0, "od": true, "radius": 64, "dmg": 28, "speed": 9.0, "text": "One huge shell. Blast {radius:m}.", "rarity": 5},
+	"fullsend": {"name": "Full Send", "type": "LINE", "cost": 0, "od": true, "eject": true, "rebuild": true, "radius": 90, "dmg": 30, "text": "The walker charges and blows with a {radius:m} blast, and a fresh one is waiting for Gears.", "rarity": 5},
 	"convoy": {"name": "Convoy", "type": "SELF", "cost": 0, "od": true, "slug": true, "slugturns": 3, "squadarmor": 6, "text": "The SV-001 rolls in for three rounds and everyone gets 6 armor.", "rarity": 5},
 	"ridealong": {"name": "Ride Along", "type": "SELF", "cost": 0, "od": true, "duo": true, "ridealong": true, "text": "Rook jumps onto the walker: 6 armor each, a free Vulcan for Gears and a free Burst Fire for Rook.", "rarity": 5},
 	"fieldrefit": {"name": "Field Refit", "type": "SELF", "cost": 0, "od": true, "duo": true, "refit": 10, "text": "Hex patches the walker to full and heals everyone 10.", "rarity": 5},
@@ -213,10 +213,10 @@ const CARDS := {
 	"suplex": {"name": "Suplex", "type": "MELEE", "cost": 1, "dmg": [8, 10], "range": 34, "suplex": true, "text": "Lift a Jackal over your head and drive him into the ground behind you.", "rarity": 1, "up": {"dmg": [11, 13]}},
 	"piledrive": {"name": "Piledriver", "type": "MELEE", "cost": 0, "od": true, "dmg": [22, 26], "range": 40, "piledrive": true, "text": "Leap up with a Jackal and slam down: a crater, and everything around it is Stunned.", "rarity": 5},
 	# N1 Finch, Scout
-	"zipline": {"name": "Zipline", "type": "LINE", "cost": 1, "zipline": true, "reach": 440, "pull": 70, "text": "Fire a line to the cursor. Finch and every squadmate within 3.5m ride it there.", "rarity": 0, "up": {"reach": 600}},
-	"flare": {"name": "Flare", "type": "ARC", "cost": 1, "flare": 90, "wind": 0.5, "text": "Lights up every Jackal within 4.5m: FLARED, they take +3 from everyone for 2 turns.", "rarity": 0, "up": {"flare": 130}},
+	"zipline": {"name": "Zipline", "type": "LINE", "cost": 1, "zipline": true, "reach": 440, "pull": 70, "text": "Fire a line to the cursor. Finch and every squadmate within {pull:m} ride it there.", "rarity": 0, "up": {"reach": 600}},
+	"flare": {"name": "Flare", "type": "ARC", "cost": 1, "flare": 90, "wind": 0.5, "text": "Lights up every Jackal within {flare:m}: FLARED, they take +3 from everyone for 2 turns.", "rarity": 0, "up": {"flare": 130}},
 	"drone": {"name": "Recon Drone", "type": "SELF", "cost": 1, "drone": 1, "dmg": 9, "radius": 32, "text": "The drone flies over the nearest Jackal within 21m and drops a grenade on it.", "rarity": 1, "up": {"dmg": 13}},
-	"knives": {"name": "Throwing Knives", "type": "AIM", "cost": 1, "dmg": [3, 4], "shots": 2, "range": 520, "gun": "pistol", "bounce": 0, "sway": 0.02, "spread": 0.03, "text": "Two quick knives.", "rarity": 0, "up": {"shots": 3}},
+	"knives": {"name": "Throwing Knives", "type": "AIM", "cost": 1, "dmg": [3, 4], "shots": 2, "range": 520, "gun": "pistol", "bounce": 0, "sway": 0.02, "spread": 0.03, "text": "{shots:W} quick knives.", "rarity": 0, "up": {"shots": 3}},
 	"pathfinder": {"name": "Pathfinder", "type": "SELF", "cost": 0, "od": true, "rally": 120, "range": 2000, "squadenergy": 1, "text": "Every squadmate: +1 energy and +6m movement.", "rarity": 5},
 	"skyline": {"name": "Skyline", "type": "LINE", "cost": 0, "od": true, "zipline": true, "reach": 900, "pull": 2000, "text": "A line across the screen. The whole squad rides it.", "rarity": 5},
 	"starshell": {"name": "Starshell", "type": "ARC", "cost": 0, "od": true, "flare": 260, "wind": 0.3, "text": "A huge flare: every Jackal within 13m is FLARED.", "rarity": 5},
@@ -248,7 +248,7 @@ const CARDS := {
 	"slingshot": {"name": "Slingshot", "type": "SELF", "cost": 0, "od": true, "duo": true, "slingshot": true, "text": "Volta yanks the nearest Jackal into Rook's punch: 12 damage and sent flying.", "rarity": 5},
 	# N6 Brass, Forward Officer
 	"designator": {"name": "Designator", "type": "ARC", "cost": 1, "beacon": true, "bombs": 1, "wind": 0.3, "text": "Paint a spot. A shell lands there when the Jackals' phase starts.", "rarity": 0, "up": {"bombs": 2}},
-	"supplydrop": {"name": "Supply Drop", "type": "SELF", "cost": 2, "supply": 1, "text": "A crate drops in: pick one of three cards for Brass's hand, free to play this turn.", "rarity": 1, "up": {"supply": 2}},
+	"supplydrop": {"name": "Supply Drop", "type": "SELF", "cost": 2, "supply": 1, "text": "Supply crates: {supply}. Each one lets you pick one of three cards for Brass's hand, free to play this turn.", "rarity": 1, "up": {"supply": 2}},
 	"orders": {"name": "Orders", "type": "ALLY", "cost": 1, "orders": 1, "range": 320, "text": "A squadmate gets +1 energy and draws a card.", "rarity": 0, "up": {"range": 480}},
 	"dangerclose": {"name": "Danger Close", "type": "ARC", "cost": 0, "od": true, "beacon": true, "bombs": 7, "wind": 0.3, "text": "A carpet of seven shells around the marker next phase.", "rarity": 5},
 	"creeping": {"name": "Creeping Barrage", "type": "ARC", "cost": 0, "od": true, "beacon": true, "bombs": 10, "wind": 0.3, "text": "Ten shells around the marker next phase.", "rarity": 5},
@@ -2016,7 +2016,7 @@ const FORTIFY_PERK := {
 # W12: three optional feats per act, shown in the War Book. Each pays CHALLENGE_PAY once.
 const CHALLENGES := {
 	"clean": {"name": "CLEAN SWEEP", "text": "Win an op this act with nobody going down."},
-	"fast": {"name": "BLITZ", "text": "Win an op this act in %d rounds or fewer."},
+	"fast": {"name": "LIGHTNING", "text": "Win an op this act in %d rounds or fewer."},
 	"sweep": {"name": "TOTAL CONTROL", "text": "Hold every sector of the act before its stronghold falls."},
 	"threat": {"name": "HARD TARGET", "text": "Beat the act's stronghold on threat 2 or higher."},
 	"bonus": {"name": "OPPORTUNIST", "text": "Win a bonus op this act."},
@@ -2474,7 +2474,42 @@ func card(inst) -> Dictionary:
 	if inst is Dictionary and inst.get("nick", "") != "":
 		base["base_name"] = base.name
 		base.name = inst.nick
+	base.text = fill_text(base)
 	return base
+
+const NUM_WORDS := ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+var _fill_re: RegEx = null
+
+func fill_text(c: Dictionary) -> String:
+	## A card's rules quote its own numbers ("{shots:W} rounds"), so an upgrade that adds a round
+	## changes the words as well as the stat line. {k} the number, {k:w} / {k:W} it as a word,
+	## {k:x} once / twice / 3 times, {k:m} a distance in meters.
+	var t: String = c.get("text", "")
+	if not t.contains("{"):
+		return t
+	if _fill_re == null:
+		_fill_re = RegEx.new()
+		_fill_re.compile("\\{([a-z_]+)(?::([wWxm]))?\\}")
+	var out := ""
+	var at := 0
+	for m in _fill_re.search_all(t):
+		out += t.substr(at, m.get_start() - at)
+		at = m.get_end()
+		var v = c.get(m.get_string(1), 0)
+		if v is Array:
+			v = v[0]
+		var n := int(v)
+		match m.get_string(2):
+			"w", "W":
+				var wd: String = NUM_WORDS[n] if n >= 0 and n < NUM_WORDS.size() else str(n)
+				out += wd.capitalize() if m.get_string(2) == "W" else wd
+			"x":
+				out += "once" if n == 1 else ("twice" if n == 2 else "%d times" % n)
+			"m":
+				out += meters(float(v))
+			_:
+				out += str(n)
+	return out + t.substr(at)
 
 func tier_color(t: int) -> Color:
 	return RARITY[clampi(t, 0, RARITY.size() - 1)].c
