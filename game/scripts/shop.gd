@@ -183,6 +183,30 @@ func build() -> void:
 	rs.position = Vector2(24, SHELF_Y + 80)
 	rs.pressed.connect(reroll)
 	add_child(rs)
+	if late_market():
+		# P5: from Act III the war pays more scrip than the shelves can take: two late sinks
+		var sd := HubUI.ActionTile.new()
+		sd.title = "SALVAGE DEAL"
+		sd.cost = price(Data.SALVAGE_DEAL[0])
+		sd.color = Color("53d4e2")
+		sd.line = "+%d Salvage for HQ upgrades and surgeries." % Data.SALVAGE_DEAL[1]
+		sd.ok = Run.scrip >= sd.cost
+		sd.why = Services.short(sd.cost)
+		sd.size = Vector2(236, 48)
+		sd.position = Vector2(252, SHELF_Y + 80)
+		sd.pressed.connect(buy_salvage)
+		add_child(sd)
+		var bm := HubUI.ActionTile.new()
+		bm.title = "BLACK MARKET"
+		bm.cost = price(Data.BLACK_MARKET_PRICE)
+		bm.color = Data.tier_color(Data.TIER_MAX)
+		bm.line = "A random Legendary item. Goes to the stash."
+		bm.ok = Run.scrip >= bm.cost
+		bm.why = Services.short(bm.cost)
+		bm.size = Vector2(236, 48)
+		bm.position = Vector2(496, SHELF_Y + 80)
+		bm.pressed.connect(buy_black_market)
+		add_child(bm)
 	add_child(back_button())
 	if bark >= 0:
 		var b := Bark.new()
@@ -598,17 +622,48 @@ func drill() -> void:
 		return
 	var opts := Run.level_options(s)
 	var i := await choose("%s'S DRILL: PICK ONE" % s.def.name, opts, Vector2(132, 176))
-	if i < 0 or not pay(price(Data.DRILL_PRICE)):
+	if i < 0:
+		return
+	var o: Dictionary = await pick_upgrades(s, opts[i])
+	if o.is_empty() or not pay(price(Data.DRILL_PRICE)):
 		return
 	Run.drill_level(s)
-	say("%s is level %d. %s" % [s.def.name, s.lvl, Run.apply_option(s, opts[i])])
+	say("%s is level %d. %s" % [s.def.name, s.lvl, Run.apply_option(s, o)])
 	build()
+
+func pick_upgrades(s: Dictionary, o: Dictionary) -> Dictionary:
+	## C3: an Upgrade pick lets the player choose the card(s). Returns {} if they back out.
+	if o.get("kind", "") != "stat" or o.get("id", "") != "upgrade":
+		return o
+	var chosen: Array = []
+	var n: int = Run.STAT_TIERS.upgrade[o.tier]
+	for k in n:
+		var seen := {}
+		var cands: Array = []
+		for c in s.deck:
+			var key := "%s:%d:%s" % [c.key, Data.tier_of(c), ",".join(c.get("mods", []))]
+			if Run.upgradable(c) and not Services.is_od(c) and not chosen.has(c) and not seen.has(key):
+				seen[key] = true
+				cands.append(c)
+		if cands.is_empty():
+			break
+		cands = cands.slice(0, 16)
+		var j := await choose("%s: UPGRADE A CARD%s" % [s.def.name, "" if n == 1 else " (%d OF %d)" % [k + 1, n]], cands.map(func(c): return {"kind": "card", "key": c.key, "tier": mini(Data.TIER_MAX, Data.tier_of(c) + 1)}))
+		if j < 0:
+			break
+		chosen.append(cands[j])
+	if chosen.is_empty():
+		return {}
+	var out := o.duplicate()
+	out["chosen"] = chosen
+	return out
 
 func train(s: Dictionary) -> void:
 	## Barracks 2: the recruit's free level, picked like a level-up.
 	var opts := Run.level_options(s)
 	var i := await choose("%s'S TRAINING: PICK ONE" % s.def.name, opts, Vector2(132, 176))
-	if i < 0:
+	var o: Dictionary = {} if i < 0 else await pick_upgrades(s, opts[i])
+	if o.is_empty():
 		say("%s's training waits here at the Barracks." % s.def.name)
 		build()
 		return
@@ -616,7 +671,26 @@ func train(s: Dictionary) -> void:
 		s.train = int(s.train) - 1
 	else:
 		s.erase("train")
-	say(Run.apply_option(s, opts[i]))
+	say(Run.apply_option(s, o))
+	build()
+
+func late_market() -> bool:
+	return Run.campaign() and int(Run.camp.get("act", 0)) >= Data.LATE_MARKET_ACT
+
+func buy_salvage() -> void:
+	if not pay(price(Data.SALVAGE_DEAL[0])):
+		return
+	Run.meta.salvage = int(Run.meta.get("salvage", 0)) + Data.SALVAGE_DEAL[1]
+	Run.save_meta()
+	say("+%d Salvage. %d in the HQ fund." % [Data.SALVAGE_DEAL[1], int(Run.meta.salvage)])
+	build()
+
+func buy_black_market() -> void:
+	if not pay(price(Data.BLACK_MARKET_PRICE)):
+		return
+	var it := Run.roll_item(Data.TIER_MAX)
+	Run.stash.append(it)
+	say("The Black Market sold you a Legendary %s. It's in the stash." % Data.item_name(it))
 	build()
 
 func restore_tag() -> void:

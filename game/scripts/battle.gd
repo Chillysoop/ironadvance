@@ -401,7 +401,7 @@ func collect(u: Unit, p: Unit) -> void:
 		"yellow":
 			u.carry = "yellow"
 			float_text(u, "MARKED MAN: DOUBLE SCRIP", Color("ffd23a"), true)
-			log_msg("%s carries the yellow flag: their kills pay double scrip, and every Jackal wants them. Walk past a teammate to hand it over." % u.def.name)
+			log_msg("%s carries the yellow flag: their kills pay double scrip, and every enemy wants them. Walk past a teammate to hand it over." % u.def.name)
 			Sfx.play("power")
 		"bow":
 			u.bow = true
@@ -629,6 +629,13 @@ func open_crate(c: Unit, loud: bool) -> void:
 		drop_loot(c.x, c.y - 10, p)
 		if randf() < 0.5:
 			drop_loot(c.x, c.y - 10, {"type": "scrip", "n": ri(15, 35)})
+	elif c.loot is Dictionary and c.loot.get("radio", false):
+		# R2 (launch): the enemy radio set wipes the alert and rallies the squad
+		alert = 0
+		for s in squad_alive():
+			s.energy += 1
+		banner("RADIO CAPTURED", Color("62d26f"), "ALERT 0  +1 ENERGY FOR EVERYONE")
+		Sfx.play("power")
 	else:
 		drop_loot(c.x, c.y - 8, crate_payload(1 if Run.mission >= 2 else 0))
 	ui_dirty = true
@@ -731,8 +738,8 @@ const ALIENS := ["skitter", "squid", "blinker"]
 
 func cast_foot(n: int) -> String:
 	## Who fills the nth plain rifleman or bomber slot. The Jackals' pact with the Vharr goes bad over
-	## a run: level 1 keeps its riflemen with every fourth slot a Vharr advisor, later levels and the
-	## finale give every slot to the Vharr. Bombers are gone either way.
+	## a run: level 1 keeps its riflemen with every fourth slot a Vharr advisor, level 2 keeps half
+	## of them (P1), level 3 and the finale give every slot to the Vharr. Bombers are gone either way.
 	## Each biome sends its own Vharr (Data.BIOME_ALIENS).
 	var pool: Array = Data.BIOME_ALIENS.get(mission.get("biome", ""), ALIENS)
 	if rules.get("aliens", false):
@@ -746,6 +753,11 @@ func cast_foot(n: int) -> String:
 			6: return "flamer"  # E2
 			9: return "jdog"  # E4, a pack of three
 		return "grunt" if n % 4 != 3 else pool[(n / 4) % pool.size()]
+	if tier == 1 and n % 2 == 0:
+		# P1: level 2 is the handover: half the rifleman slots are still Jackals, all Vharr from level 3
+		if n % 10 == 4:
+			return "jsniper"
+		return "flamer" if n % 12 == 6 else "grunt"
 	if tier >= 2 and n == 1:
 		return "overseer"  # from level 3 an Overseer runs the Jackals that are left
 	if n % 10 == 4:
@@ -1008,6 +1020,16 @@ func clear_text_y(x: float, y: float, text: String) -> float:
 
 func banner(text: String, c := Color("ffb23e"), sub := "") -> void:
 	banners.append({"text": text, "c": c, "sub": sub, "t": 0, "dur": 90})
+
+func final_stronghold() -> bool:
+	## P6: the campaign's last op (the harbor flagship with the Gate open on the pier)
+	return Run.campaign() and mission.get("finale", false)
+
+func class_bark(u: Unit, kind: String) -> String:
+	## R1: a line in this soldier's own voice. Spin-off classes (defector, engineer) speak as their base.
+	var k: String = str(u.s.get("key", ""))
+	var lines: Array = Data.CLASS_BARKS.get(k, Data.BARKS)[kind]
+	return pick(lines)
 
 func bark(u: Unit, text: String) -> void:
 	if u == null:
@@ -1317,7 +1339,7 @@ func tick_statuses(team: String) -> void:
 			damage(u, 2, u.st_by.get("toxic", null), {"status": true})
 			kill_how = ""
 			u.armor = a
-		for k in ["burn", "toxic", "mark", "berserk", "cloak", "flamegod", "vest", "roll", "flared", "pinned", "fat", "zombie"]:
+		for k in ["burn", "toxic", "mark", "berserk", "cloak", "flamegod", "vest", "roll", "flared", "pinned", "fat", "zombie", "monkey"]:
 			if u.st.has(k):
 				u.st[k] -= 1
 				if u.st[k] <= 0:
@@ -1996,7 +2018,7 @@ func grant_overdrive(u: Unit) -> void:
 	var key: String = Run.od_key(u.s)
 	u.hand.append({"id": -1, "key": key, "tier": Data.OD_TIER, "od": true})
 	banner("%s: OVERDRIVE" % u.def.name, Color("ffb23e"), Data.CARDS[key].name.to_upper())
-	bark(u, pick(Data.BARKS.od))
+	bark(u, class_bark(u, "od"))
 	Sfx.play("power")
 	log_msg("%s unlocked %s. It's in their hand." % [u.def.name, Data.CARDS[key].name])
 	ui_dirty = true
@@ -2067,6 +2089,8 @@ func kill(tg: Unit, src) -> void:
 		tg.bow = false
 		drop_loot(tg.x, tg.y - 14, {"type": "bow"}, 0.4)
 	feed_kill(tg, src)
+	if src is Unit and src.team == "squad" and not src.dead and tg.team != "squad" and randf() < Data.KILL_BARK:
+		bark(src, class_bark(src, "kill"))  # R1: about one kill in three gets a line in the killer's voice
 	if tg.fl.get("ace", false):
 		# V11: the Jackal Ace pays out
 		give_scrip(Data.ACE_PAY, tg.x, tg.y - tg.h - 66, "ace")
@@ -2264,8 +2288,6 @@ func kill(tg: Unit, src) -> void:
 			if tg.elite == "volatile":
 				booms.append({"t": 16, "x": tg.x, "y": tg.y - tg.h / 2.0, "r": 46.0, "dmg": 12, "owner": null})
 				float_text(tg, "VOLATILE!", Color("ff7a3d"), true)
-			if src is Unit and src.team == "squad" and randf() < 0.3:
-				bark(src, pick(Data.BARKS.kill))
 		if tg.type == "hiveship":
 			for o in units:
 				if o.type == "shipplate" and o.fl.get("ship") == tg and not o.dead:
@@ -4338,7 +4360,7 @@ func supply_drop(title: String, for_unit) -> void:
 func level_opts(u: Unit, lvl: int) -> Array:
 	var opts := Run.level_options(u.s)
 	if lvl >= Data.TRIM_LEVEL and trim_choices(u.s).size():
-		# M9: from level 9 a level-up can thin the deck instead of adding to it
+		# M9: from TRIM_LEVEL a level-up can thin the deck instead of adding to it
 		opts.append({"kind": "service", "title": "VETERAN", "icon": "ic_card", "name": "TRIM A CARD", "id": "trim",
 			"text": "Remove one card from this deck for good. Deck %d > %d." % [u.s.deck.size(), u.s.deck.size() - 1]})
 	return opts
@@ -4376,7 +4398,7 @@ func level_up(u: Unit, step := 1, total := 1) -> void:
 	if step == 1:
 		# M4: one banner for the whole run of level-ups, then the picks follow on one screen
 		banner("LEVEL UP!", Color("ffd23a"), "%s IS NOW LEVEL %d" % [u.def.name, shown] if total == 1 else "%s GAINED %d LEVELS: NOW LEVEL %d" % [u.def.name, total, u.s.lvl])
-		bark(u, pick(Data.BARKS.lvl))
+		bark(u, class_bark(u, "lvl"))
 	var opts := level_opts(u, shown)
 	var count := "" if total == 1 else "  (%d OF %d)" % [step, total]
 	var picks := 1
@@ -4412,6 +4434,21 @@ func level_up(u: Unit, step := 1, total := 1) -> void:
 			opts.remove_at(ch)
 			picks -= 1
 			continue
+		if o.kind == "stat" and o.get("id", "") == "upgrade":
+			# C3: the player picks which card goes up, like the camp's Field Upgrade
+			var chosen: Array = []
+			for i in Run.STAT_TIERS.upgrade[o.tier]:
+				var cands: Array = upgrade_choices(u.s).filter(func(cd): return not chosen.has(cd))
+				if cands.is_empty():
+					break
+				var k := await ask("camp_up", "%s: UPGRADE A CARD%s" % [u.def.name, "" if Run.STAT_TIERS.upgrade[o.tier] == 1 else " (%d OF %d)" % [i + 1, Run.STAT_TIERS.upgrade[o.tier]]], "Pick one card to go up a rarity. Shown as it will be.", cands.map(func(cd): return Services.next_tier(cd)), u)
+				if k < 0:
+					break
+				chosen.append(cands[k])
+			if chosen.is_empty() and upgrade_choices(u.s).size():
+				continue  # backed out of the grid: the level-up is still there
+			o = o.duplicate()
+			o["chosen"] = chosen
 		opts.remove_at(ch)
 		picks -= 1
 		apply_level_option(u, o)
@@ -4922,7 +4959,7 @@ func grant_bonus(p: Unit, u: Unit) -> void:
 	Sfx.play("power")
 	part({"x": p.x, "y": p.y - 6, "r": 4.0, "max": 30.0, "ring": true, "life": 16, "c": B.c})
 	if u.team == "enemy":
-		log_msg("A Jackal grabbed the %s bonus." % B.name)
+		log_msg("An enemy grabbed the %s bonus." % B.name)
 	else:
 		log_msg("%s grabbed the %s bonus." % [u.def.name, B.name])
 	ui_dirty = true

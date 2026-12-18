@@ -4,6 +4,7 @@ extends CanvasLayer
 ## NEXT / MOVE / END TURN buttons, banners and the pick-one modal for rewards and level-ups.
 
 signal picked(i: int)
+const Services := preload("res://scripts/services.gd")
 
 var b: Battle
 var overlay: Control
@@ -348,7 +349,7 @@ func preview_cost() -> int:
 
 func hint_text() -> String:
 	if b.state == "enemy":
-		return "The Jackals are moving. Hold SPACE to speed it up (F: always fast)."
+		return "The enemies are moving. Hold SPACE to speed it up (F: always fast)."
 	var u := b.sel
 	if b.state != "player" or u == null:
 		return ""
@@ -359,19 +360,19 @@ func hint_text() -> String:
 	if b.card_idx >= 0 and b.card_idx < u.hand.size():
 		var c := Data.card(u.hand[b.card_idx])
 		if c.get("roll", false):
-			return "COMBAT ROLL: click left or right of %s. Rolls through crawl-height gaps without using movement; the next Jackal shot goes over your head." % u.def.name
+			return "COMBAT ROLL: click left or right of %s. Rolls through crawl-height gaps without using movement; the next enemy shot goes over your head." % u.def.name
 		if c.get("rush", false):
 			return "OVERDRIVE: aim the launch. Anyone in the way gets smashed into the scenery."
 		if c.get("drill", false):
 			return "DRILL: aim through the terrain in your way. It bores until your movement runs out; click, SPACE or ESC stops it early."
 		if c.get("bodythrow", false):
-			return "BODY THROW: aim the arc. The Jackal you're holding takes the landing, and so does anyone he hits."
+			return "BODY THROW: aim the arc. The enemy you're holding takes the landing, and so does anyone it hits."
 		if c.has("daisy"):
 			return "DAISY CHAIN: click left or right. Six Sticky Charges go down in a line."
 		if c.get("eject", false):
 			return "EJECT: aim the empty vehicle. It charges at the cursor and explodes; the driver pops out."
 		if c.get("dog", "") == "bite":
-			return "SIC 'EM: click a Jackal inside the ring around Rex. He leaps over and bites."
+			return "SIC 'EM: click an enemy inside the ring around Rex. He leaps over and bites."
 		if c.get("dog", "") == "fetch":
 			return "FETCH: click loot, a crate or a POW inside the ring around Rex. He grabs it and brings it back."
 		if c.get("zipline", false):
@@ -381,11 +382,11 @@ func hint_text() -> String:
 		if c.has("iaido"):
 			return "IAIDO: aim the cut. Everything on the line takes it, terrain too."
 		if c.has("mindlink"):
-			return "MINDLINK: click a Jackal (30 HP or less) in the ring. It fights its own side this Jackal phase."
+			return "MINDLINK: click an enemy (30 HP or less) in the ring. It fights its own side this enemy phase."
 		if c.has("flare"):
-			return "FLARE: lob it. Jackals in the light take +3 from every hit for 2 turns."
+			return "FLARE: lob it. Enemies in the light take +3 from every hit for 2 turns."
 		if c.get("beacon", false) and c.get("bombs", 3) != 3:
-			return "%s: lob it onto the Jackals. %d shells land there when their phase starts." % [c.name.to_upper(), c.bombs]
+			return "%s: lob it onto the enemies. %d shells land there when their phase starts." % [c.name.to_upper(), c.bombs]
 		if c.get("grapple", false):
 			return "%s: aim at a ledge or roof edge in reach. The line turns green when it will grip; click to zip up." % c.name.to_upper()
 		if c.get("girder", false):
@@ -395,7 +396,7 @@ func hint_text() -> String:
 				return "%s: aim the arc. You land soft." % c.name.to_upper()  # boot camp has no push zone yet
 			return "%s: aim the arc. You land soft. Landing in the push zone counts as a push." % c.name.to_upper()
 		if c.get("beacon", false):
-			return "BEACON: lob it onto the Jackals. Three bombs land there when their phase starts."
+			return "BEACON: lob it onto the enemies. Three bombs land there when their phase starts."
 		if b.armed_fuse() != null:
 			return "GRENADE: aim the throw. The mouse wheel (or [ and ]) sets the fuse from 1 to 4 seconds; only the start of the throw is shown, so judge the bounces like in Worms."
 		return Data.TYPES[c.type].hint
@@ -405,7 +406,7 @@ func hint_text() -> String:
 	if b.tutorial() and b.tut_step in [b.TUT_SHOOT, b.TUT_CRATE, b.TUT_THROW, b.TUT_PUSH]:
 		# training: the bar repeats the sergeant's current order, not the general walking hint
 		if b.tut_step == b.TUT_PUSH and b.camp_ops.push_blockers().size():
-			return "The PUSH ZONE is locked while Jackals are left short of the line. Finish them, then walk someone in."
+			return "The PUSH ZONE is locked while enemies are left short of the line. Finish them, then walk someone in."
 		return Data.TUT_LINES[b.tut_step][1 if b.tut_step == b.TUT_PUSH else 0]
 	if b.in_lesson():
 		return ""  # boot camp: the lesson card says what to do
@@ -1068,7 +1069,7 @@ class PauseMenu extends Control:
 			out.append(["REROLL TOKENS", "One pool: spend them on a level-up or at the gunsmith."])
 		if Run.mission >= 1 or Run.campaign():
 			out.append(["HQ", "Between levels: buy at the Quartermaster, change cards at the Workshop, equip at the Armory."])
-			out.append(["CARD BENCH", "Click a card in a Dossier deck for every upgrade: polish, mods, fuse, evolve, burn."])
+			out.append(["CARD BENCH", "Click a card in a Dossier deck for every upgrade: polish, mods, merge, evolve, burn."])
 			out.append(["DETOURS", "Side areas after the camp. Pick one for extra pay."])
 		if Run.stash.size() or Run.soldiers.any(func(s): return s.has("equip") and s.equip.values().any(func(it): return it != null)):
 			out.append(["GEAR", "Weapon, armor and two kits. Rarer gear rolls more affixes. Hover a stat on the Dossier for its sources."])
@@ -1086,7 +1087,27 @@ class PauseMenu extends Control:
 		if is_instance_valid(b) and Data.EVENTS.has(b.mission.get("event", "")):
 			var ev: Dictionary = Data.EVENTS[b.mission.event]
 			out.append([String(ev.name), String(ev.text)])
+		# C4: every way to get stronger, where it happens and what it costs, on pages of its own
+		while out.size() % MAN_ROWS != 0:
+			out.append(["", ""])
+		out.append_array(stronger_rows())
 		return out
+	static func stronger_rows() -> Array:
+		var sp: Array = Data.SHOP_PRICE
+		return [
+			["GETTING STRONGER", "Every way to make the squad stronger, where it happens and what it costs (base prices)."],
+			["LEVEL-UPS", "In the field, free. Pick a card, a stat or an ability. From level %d a level-up can trim a card; past %d cards a second ability or stat replaces the card." % [Data.TRIM_LEVEL, Data.DECK_SWAP]],
+			["ABILITIES", "Level-up picks from each soldier's specialist paths: MINOR first, then MAJOR, then the CAPSTONE."],
+			["NEW CARDS", "Quartermaster at HQ: %d / %d / %d scrip by rarity. Supply drops and crates give free picks." % [sp[0], sp[1], sp[2]]],
+			["POLISH", "Workshop or a Dossier card: %d scrip. One card goes a rarity higher." % Services.POLISH],
+			["GUNSMITH MODS", "Workshop or a Dossier card: %d scrip. Pierce, more pellets or a cheaper cost, %d per card." % [Data.MOD_PRICE, Data.MAX_MODS]],
+			["MERGE", "Workshop or a Dossier card: free. Three copies of a card at one rarity become one copy a rarity higher. Gear merges the same way at the Armory."],
+			["EVOLVE", "Workshop: free. An Epic card plus its matching kit becomes a new weapon card."],
+			["BURN", "Workshop: %d scrip. Removes a card so the rest come up more often. Decks keep %d." % [Services.BURN, Services.MIN_DECK]],
+			["GEAR", "Armory: a weapon, armor and two kits per soldier. Bosses, crates and detours drop it; rarer gear rolls more stats."],
+			["BARRACKS", "Drill Sergeant: %d scrip buys a level for a soldier behind the squad's best. Cross-training: %d scrip for another class's card." % [Data.DRILL_PRICE, Data.XTRAIN_PRICE]],
+			["SALVAGE", "Kept between runs. HQ upgrades cost %d / %d / %d; a Doc's Lab surgery costs %d and stays." % [Data.HQ_COST[0], Data.HQ_COST[1], Data.HQ_COST[2], Data.SURGERY_SALVAGE]],
+		]
 	func settings() -> void:
 		## R5: the settings panel sits over the menu until BACK
 		var sp: Control = preload("res://scripts/settings.gd").new()

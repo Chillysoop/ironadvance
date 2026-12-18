@@ -45,6 +45,7 @@ var tarps: Array = []     # [x0, x1] of each rubber tarp on the ground
 var pins := {}            # N2: cell index -> rivet unit id; a bolted girder hangs from these
 var walks: Array = []      # K1: plank boardwalks over pits: {x0, x1, y0, y1, hp}; they crack, sag, then drop
 const WALK_HP := 3         # blasts a boardwalk takes; at 0 it shows FALLS NEXT ROUND and drops when the enemy moves
+var hard_decks: Array = []  # B1: [x0, x1, y0, y1] decks no blast cuts (the finale's steel dock)
 var floor_row := 0         # K2/K3: rows from here down are bedrock no blast cuts (0 = none)
 var open_pits: Array = []  # pits with no planks over them: bridge, dock, crust and lift gaps, open drops
 var lakes: Array = []     # M1: [x0, x1] of each frozen crust over open water
@@ -192,6 +193,7 @@ func build(mission: Dictionary) -> void:
 	var shapes: Array = []
 	open_pits = []
 	walks = []
+	hard_decks = []
 	pins.clear(); pits.clear(); sandbags.clear(); structs.clear(); spawns.clear(); ladders.clear(); bridges.clear(); camps.clear(); yard = []
 	lakes = []; cars = []; lifts = []; runways = []; props = []; orig = PackedByteArray()
 	arena_x = 1 << 20  # outposts have no arena
@@ -237,6 +239,8 @@ func build(mission: Dictionary) -> void:
 			if t.has("posts"):
 				t.posts = t.posts.map(func(v): return v + x)
 			# bridges and docks span open water: their gap is a pit with no planks over it
+			if t.t == "docks" and mission.get("finale", false):
+				t["hard"] = true  # B1: the finale dock is steel, so a blown deck can't strand the squad over the water
 			if t.t == "bridge" or t.t == "docks" or t.t == "crust" or t.t == "lift":
 				pits.append([t.x0, t.x1])
 				open_pits.append([t.x0, t.x1])
@@ -627,10 +631,13 @@ func build_struct(s: Dictionary) -> void:
 		"docks":
 			# a pier over open water on pilings driven into the bed
 			var g := ground_at(s.x0 - 12)
-			fill_r(s.x0, g, s.x1 - s.x0, 8, 3)
+			var steel: bool = s.get("hard", false)
+			fill_r(s.x0, g, s.x1 - s.x0, 8, STEEL if steel else 3)
+			if steel:
+				hard_decks.append([s.x0 - 4.0, s.x1 + 4.0, g - 2.0, Data.H])
 			var px: float = s.x0 + s.pile / 2.0
 			while px < s.x1:
-				fill_r(px - 4, g + 8, 8, Data.H - g - 8, 4)
+				fill_r(px - 4, g + 8, 8, Data.H - g - 8, STEEL if steel else 4)
 				fill_r(px - 10, g + 8, 20, 4, 3)
 				px += s.pile
 		"crane":
@@ -698,6 +705,7 @@ func carve(x: float, y: float, r: float, cause, who = null) -> void:
 	var y1 := int(floor((y + R) / CELL))
 	var any := false
 	# K1: a boardwalk the blast reaches holds its planks but takes a hit (bullets only chip it)
+	var hrd: Array = hard_rects()
 	var hit_walks: Array = walks.filter(func(w): return w.hp > 0 and x + r > w.x0 and x - r < w.x1 and y + r > w.y0 - 2 and y - r < w.y1 + 2)
 	for cy in range(y0, y1 + 1):
 		for cx in range(c0, c1 + 1):
@@ -716,6 +724,8 @@ func carve(x: float, y: float, r: float, cause, who = null) -> void:
 				continue  # K2/K3: the bedrock floor
 			if m == 3 and not hit_walks.is_empty() and in_walk(cx * CELL + 2, cy * CELL + 2, hit_walks):
 				continue
+			if m == STEEL and not hard_decks.is_empty() and in_walk(cx * CELL + 2, cy * CELL + 2, hrd):
+				continue  # B1
 			var bedrock := m == 4 and is_firm(cx * CELL)  # F2: the landing zone's bedrock: only a blast's core cuts it
 			if d2 <= r2 and not (m == 2 and d2 > r2 * 0.45 and r > 6) and not (bedrock and d2 > r2 * 0.25 and r > 6) and not (m == STEEL and d2 > r2 * 0.2):
 				set_cell(cx, cy, 0)
@@ -736,6 +746,9 @@ func carve(x: float, y: float, r: float, cause, who = null) -> void:
 			b.undercut(x, y, R, who if who != null else cause)  # F3
 		check_floating(x, y, r + 8, cause)
 		check_bridges(cause)
+
+func hard_rects() -> Array:
+	return hard_decks.map(func(h): return {"x0": h[0], "x1": h[1], "y0": h[2], "y1": h[3]})
 
 func in_walk(px: float, py: float, list: Array) -> bool:
 	for w in list:

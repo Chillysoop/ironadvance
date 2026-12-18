@@ -98,7 +98,7 @@ static func fuse_group(s: Dictionary, c: Dictionary) -> Array:
 	return g
 
 static func fuse_info(s: Dictionary, c: Dictionary) -> Dictionary:
-	var o := {"id": "fuse", "name": "FUSE", "cost": 0, "ok": false, "why": "", "line": ""}
+	var o := {"id": "fuse", "name": "MERGE", "cost": 0, "ok": false, "why": "", "line": ""}
 	var g := fuse_group(s, c)
 	if c.has("src"):
 		o.why = "Weapon cards come and go with the weapon."
@@ -207,7 +207,7 @@ static func source(s: Dictionary, c: Dictionary) -> String:
 		"shop": return "bought, level %d" % c.get("got", 1)
 		"level": return "level-up, level %d" % c.get("got", 1)
 		"drop": return "supply drop, level %d" % c.get("got", 1)
-		"fused": return "fused, level %d" % c.get("got", 1)
+		"fused": return "merged, level %d" % c.get("got", 1)
 		"evolved": return "evolved, level %d" % c.get("got", 1)
 	return ""
 
@@ -215,7 +215,7 @@ static func src_tag(c: Dictionary) -> String:
 	## A four-letter corner tag for a card's origin.
 	if c.has("src"):
 		return "GUN"
-	return {"shop": "SHOP", "level": "LVL", "drop": "DROP", "fused": "FUSE", "evolved": "EVO"}.get(c.get("from", ""), "")
+	return {"shop": "SHOP", "level": "LVL", "drop": "DROP", "fused": "MERGE", "evolved": "EVO"}.get(c.get("from", ""), "")
 
 static func branch_fit(s: Dictionary, key: String) -> String:
 	## The started archetype this card feeds, if any: its name or type shows up in that
@@ -236,7 +236,7 @@ static func alert(s: Dictionary) -> String:
 	if Run.evolutions(s).size():
 		return "EVOLVE"
 	if Run.fusable(s).size():
-		return "FUSE"
+		return "MERGE"
 	if s.hp < Run.eff_max_hp(s) and Run.scrip >= price(PATCH):
 		return "HURT"
 	return ""

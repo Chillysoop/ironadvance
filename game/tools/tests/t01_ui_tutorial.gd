@@ -56,7 +56,7 @@ func dossier() -> void:
 	hq.hover_troop = 0
 	await frames_wait(4)
 	await shot("dossier_hq")
-	check(Services.alert(moss) == "FUSE", "the squad bar flags Moss's three Rifle Shots")
+	check(Services.alert(moss) == "MERGE", "the squad bar flags Moss's three Rifle Shots")
 	hq.hover_troop = -1
 	hq.open_dossier(0)
 	await frames_wait(20)

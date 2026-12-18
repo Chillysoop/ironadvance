@@ -140,6 +140,11 @@ func make_camp(c: Dictionary) -> void:
 	var i := 0
 	for s in bt.squad():
 		s.s.erase("law_spent")  # B1: the LAW is reloaded at camp
+		var temps: int = s.hand.filter(func(cd): return cd.get("temp", false)).size()
+		if temps > 0:
+			# B2: one-off cards picked up in the field (stolen guns, spare frags) don't follow the squad past camp
+			s.hand = s.hand.filter(func(cd): return not cd.get("temp", false))
+			bt.log_msg("%s leaves %d one-off card%s at camp." % [s.def.name, temps, "" if temps == 1 else "s"])
 		if s.dead and s.downed:
 			# back on their feet at half HP, by the fire
 			s.dead = false
