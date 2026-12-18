@@ -978,7 +978,9 @@ func events10_test() -> void:
 	# level ground first: on a slope the shelf carved below could miss the strip's last column
 	# altogether, so it hung from nothing and fell about one run in two
 	flat_strip(b, ex - 40, 200)
-	var gy: float = b.T.ground_at(ex + 60)
+	# the strip's own top: ground_at still reads the heights from before it was levelled, so on a
+	# level that had lower ground here the shelf came out one cell thick and the check read thin air
+	var gy: float = Data.WATER_Y - 96
 	for cxx in range(int((ex - 10) / b.CELL), int((ex + 130) / b.CELL)):
 		for cyy in range(int(gy / b.CELL) + 6, Terrain.WATER_ROW):
 			b.T.set_cell(cxx, cyy, 0)
