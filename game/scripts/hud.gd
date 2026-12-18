@@ -1096,7 +1096,7 @@ class PauseMenu extends Control:
 		var sp: Array = Data.SHOP_PRICE
 		return [
 			["GETTING STRONGER", "Every way to make the squad stronger, where it happens and what it costs (base prices)."],
-			["LEVEL-UPS", "In the field, free. Pick a card, a stat or an ability. From level %d a level-up can trim a card; past %d cards a second ability or stat replaces the card." % [Data.TRIM_LEVEL, Data.DECK_SWAP]],
+			["LEVELING UP", "In the field, free. Pick a card, a stat or an ability. From level %d a level-up can trim a card; past %d cards a second ability or stat replaces the card." % [Data.TRIM_LEVEL, Data.DECK_SWAP]],
 			["ABILITIES", "Level-up picks from each soldier's specialist paths: MINOR first, then MAJOR, then the CAPSTONE."],
 			["NEW CARDS", "Quartermaster at HQ: %d / %d / %d scrip by rarity. Supply drops and crates give free picks." % [sp[0], sp[1], sp[2]]],
 			["POLISH", "Workshop or a Dossier card: %d scrip. One card goes a rarity higher." % Services.POLISH],
