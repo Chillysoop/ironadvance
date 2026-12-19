@@ -23,6 +23,8 @@ var who := 0                 # index into units
 var rows: Array = []         # [{slot, old, gain}] for the current soldier; slot "" = send to stash
 var hover_row := -1
 var hover_tab := -1
+var hover_slot := -1         # a row index, while the mouse is on that row's slot in WEARING NOW
+var pinned := -1             # a row index picked by clicking its slot in WEARING NOW (preview only)
 var best := {}               # {u, slot} the AUTO button would pick
 var new_card: CardView
 var old_card: CardView
@@ -85,6 +87,8 @@ func build_rows() -> void:
 			rows.append({"slot": slot, "old": old, "gain": mine - Run.gear_score(u.s, old)})
 	rows.append({"slot": "", "old": null, "gain": 0.0})
 	hover_row = -1
+	hover_slot = -1
+	pinned = -1
 	shown_row = -2
 
 func result(idx: int) -> Dictionary:
@@ -112,11 +116,28 @@ func tab_rect(i: int) -> Rect2:
 	var per := 5
 	return Rect2(48 + (i % per) * 42, 110 + (i / per) * 50, 40, 36)
 
+const SLOTS := ["weapon", "armor", "kit1", "kit2"]
+
+func slot_rect(k: int) -> Rect2:
+	## WEARING NOW: the soldier's four slots in a 2x2 grid under their portrait.
+	var y0 := 110.0 + ceilf(units.size() / 5.0) * 50 - 8
+	return Rect2(48 + (k % 2) * 106, y0 + 96 + (k / 2) * 46, 102, 42)
+
+func slot_row(m: Vector2) -> int:
+	## The row whose slot in WEARING NOW is under m (only slots the find fits have one), else -1.
+	for k in 4:
+		if slot_rect(k).has_point(m):
+			for i in rows.size():
+				if rows[i].slot == SLOTS[k]:
+					return i
+	return -1
+
 func _gui_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion:
 		var m: Vector2 = ev.position
 		hover_row = -1
 		hover_tab = -1
+		hover_slot = slot_row(m)
 		for i in rows.size():
 			if row_rect(i).has_point(m):
 				hover_row = i
@@ -131,6 +152,12 @@ func _gui_input(ev: InputEvent) -> void:
 				who = i
 				build_rows()
 				return
+		var sr := slot_row(ev.position)
+		if sr >= 0:
+			# clicking a slot it fits previews that swap (old card, what changes) without equipping
+			Sfx.play("click")
+			pinned = sr
+			return
 		for i in rows.size():
 			if row_rect(i).has_point(ev.position):
 				Sfx.play("coin")
@@ -152,9 +179,14 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		build_rows()
 
 func focus_row() -> int:
-	## The row the middle and the loadout describe: the hovered one, else the best one here.
+	## The row the middle and the loadout describe: the hovered row or slot, else the slot
+	## clicked to preview, else the best one here.
 	if hover_row >= 0:
 		return hover_row
+	if hover_slot >= 0:
+		return hover_slot
+	if pinned >= 0 and pinned < rows.size():
+		return pinned
 	var u = cur_u()
 	if not best.is_empty() and best.u == u:
 		for i in rows.size():
@@ -229,15 +261,18 @@ func draw_squad(u, fr: Dictionary) -> void:
 	# the four slots, the one the focused choice fills lit up
 	Art.text(self, "WEARING NOW", Vector2(48, y0 + 88), 8, Color("9aa2ae"))
 	var group: String = Data.ITEMS[it.id].slot
-	var slots := ["weapon", "armor", "kit1", "kit2"]
+	var can_pick := rows.size() > 1
+	if can_pick:
+		Art.text(self, "Click a lit slot to preview the swap.", Vector2(48, y0 + 96 + 2 * 46 + 8), 16, Color("6c7480"), HORIZONTAL_ALIGNMENT_LEFT, 1, true)
 	for k in 4:
-		var slot: String = slots[k]
-		var sr := Rect2(48 + (k % 2) * 106, y0 + 96 + (k / 2) * 46, 102, 42)
+		var slot: String = SLOTS[k]
+		var sr := slot_rect(k)
 		var cur = u.s.equip[slot]
 		var target: bool = fr.get("slot", "") == slot
 		var fits := Data.slot_group(slot) == group
+		var lit: bool = fits and hover_slot >= 0 and rows[hover_slot].slot == slot
 		draw_rect(sr, INK)
-		draw_rect(sr.grow(-1), Color("33383f") if fits else Color("24272c"))
+		draw_rect(sr.grow(-1), Color("3f4650") if lit else (Color("33383f") if fits else Color("24272c")))
 		Art.text(self, SLOT_LABEL[slot], Vector2(sr.position.x + 5, sr.position.y + 12), 16, Color("9aa2ae") if not fits else Color("53d4e2"), HORIZONTAL_ALIGNMENT_LEFT, 1, true)
 		if target:
 			# the swap, right on the slot: old one struck out, new one in green
@@ -252,8 +287,13 @@ func draw_squad(u, fr: Dictionary) -> void:
 			Art.text(self, Data.tier_name(int(cur.tier)), Vector2(sr.position.x + 5, sr.position.y + 38), 16, Color("6c7480"), HORIZONTAL_ALIGNMENT_LEFT, 1, true)
 		else:
 			Art.text(self, "empty", Vector2(sr.position.x + 5, sr.position.y + 28), 16, Color("6c7480"), HORIZONTAL_ALIGNMENT_LEFT, 1, true)
+		if target and pinned >= 0 and rows[pinned].slot == slot:
+			Art.text(self, "PREVIEW", Vector2(sr.end.x - 5, sr.position.y + 12), 16, Color("ffd23a"), HORIZONTAL_ALIGNMENT_RIGHT, 1, true)
+		var how := " Click to preview swapping it for the %s." % Data.item_name(it) if fits else ""
 		if cur != null:
-			Tip.zone(self, sr, Data.item_name(cur).to_upper(), "%s. %s" % [", ".join(Data.stat_lines(Data.item_stats(cur))), Data.ITEMS[cur.id].text], Data.tier_color(int(cur.tier)))
+			Tip.zone(self, sr, Data.item_name(cur).to_upper(), "%s. %s%s" % [", ".join(Data.stat_lines(Data.item_stats(cur))), Data.ITEMS[cur.id].text, how], Data.tier_color(int(cur.tier)))
+		elif fits:
+			Tip.zone(self, sr, "%s: EMPTY" % SLOT_LABEL[slot], "Nothing here yet. Click to preview putting the %s in it." % Data.item_name(it), Color("53d4e2"))
 
 func draw_middle(u, fr: Dictionary) -> void:
 	## NEW next to what COMES OFF, and the full list of what changes for this soldier.
@@ -292,13 +332,54 @@ func draw_middle(u, fr: Dictionary) -> void:
 			lines.insert(0, kl)
 	for l in lines.slice(0, 7):
 		var lc := Color("62d26f") if l[1] else Color("ff7a6a")
-		if l.size() > 2:
+		if l.size() > 2 and l[2] is Color:
 			lc = l[2]
+		var y_top := y
+		var w_max := 0.0
 		for w in CardView.wrap_text(String(l[0]), 300, 16):
 			if y > PANEL.end.y - 12:
 				break
 			Art.text(self, w, Vector2(274, y), 16, lc, HORIZONTAL_ALIGNMENT_LEFT, 1, true)
+			w_max = maxf(w_max, Art.text_width(w, 16, true))
 			y += 12
+		var tip := change_tip(u, l)
+		if not tip.is_empty() and y > y_top:
+			Tip.zone(self, Rect2(272, y_top - 11, w_max + 4, y - y_top), tip.title, tip.text, lc)
+
+const STAT_TIPS := {
+	"hp": ["MAX HP", "How much damage this soldier can take before going down."],
+	"heal": ["HEALING", "Added to every heal this soldier gives with a card or belt item."],
+	"regen": ["REGEN", "This soldier heals that much at the start of each of your turns."],
+}
+
+func change_tip(u, l: Array) -> Dictionary:
+	## The hover tip for one WHAT CHANGES line: what the stat or card does, and which item gives it
+	## (or gave it, for something that comes off). {} for lines with nothing to explain.
+	if u == null or l.size() < 2:
+		return {}
+	var txt := String(l[0])
+	if l.size() > 2 and l[2] is Color:
+		var ks: Dictionary = Data.keyword("keystone")
+		return {"title": "KEYSTONE", "text": ks.get("text", "") + " " + txt}
+	if l.size() < 3 or not (l[2] is Dictionary):
+		return {}
+	var why: Dictionary = l[2]
+	var src = why.get("item")
+	var src_name: String = Data.item_name(src) if src != null else "the old item"
+	var where: String = ("The %s gives this." % src_name) if l[1] else ("%s loses this: it came from the %s, which comes off." % [u.def.name, src_name])
+	if why.has("card"):
+		var c: Dictionary = Data.CARDS.get(why.card, {})
+		var verb := "joins" if l[1] else "leaves"
+		var head := "%d ENERGY %s. " % [int(c.get("cost", 0)), String(c.get("type", "")).to_upper()] if c.has("cost") else ""
+		return {"title": String(c.get("name", why.card)).to_upper(),
+			"text": "%s%s The card %s %s's deck with the %s." % [head, Data.fill_text(c), verb, u.def.name, src_name]}
+	var k: String = why.get("stat", "")
+	if STAT_TIPS.has(k):
+		return {"title": STAT_TIPS[k][0], "text": STAT_TIPS[k][1] + " " + where}
+	var kws: Array = Data.keywords_in(txt)
+	if kws.size():
+		return {"title": kws[0].name, "text": kws[0].text + " " + where}
+	return {"title": txt.to_upper(), "text": where}
 
 static func keystone_line(u, item) -> Array:
 	## L9: the item's KEYSTONE in WHAT CHANGES. Purple when it's made for this soldier's
