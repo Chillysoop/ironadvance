@@ -139,7 +139,7 @@ static func fits(it, slot: String) -> bool:
 	return it != null and Data.ITEMS[it.id].slot == Data.slot_group(slot)
 
 static func card_delta(it_new, it_old) -> Array:
-	## The deck change of swapping it_old out for it_new, as [[text, good]]: "+2 Carbine Burst".
+	## The deck change of swapping it_old out for it_new, as [[text, good, card key]]: "+2 Carbine Burst".
 	var n := {}
 	for src in [[it_new, 1], [it_old, -1]]:
 		if src[0] == null:
@@ -149,7 +149,7 @@ static func card_delta(it_new, it_old) -> Array:
 	var out: Array = []
 	for k in n:
 		if n[k] != 0:
-			out.append(["%s%d %s" % ["+" if n[k] > 0 else "-", absi(n[k]), Data.CARDS[k].name], n[k] > 0])
+			out.append(["%s%d %s" % ["+" if n[k] > 0 else "-", absi(n[k]), Data.CARDS[k].name], n[k] > 0, k])
 	return out
 
 static func deck_words(delta: Array) -> String:
@@ -173,9 +173,20 @@ static func equip_changes(s: Dictionary, it: Dictionary, slot := "") -> Array:
 		if is_zero_approx(float(d)):
 			continue
 		var ln: String = Data.stat_lines({k: abs(d)})[0]
-		out.append([("+ " if d > 0 else "- ") + ln, d > 0])
+		if d < 0:
+			# a loss reads as the stat going down: "-1 squad Luck", not "- +1 squad Luck"
+			if ln.begins_with("+"):
+				ln = "-" + ln.substr(1)
+			elif ln.begins_with("-"):
+				ln = "+" + ln.substr(1)
+			else:
+				ln = "Lose: " + ln
+		elif not ln.begins_with("+") and not ln.begins_with("-"):
+			ln = "+ " + ln
+		# [2] says where the line comes from, for hover tips: the stat and the item that gives or gave it
+		out.append([ln, d > 0, {"stat": k, "item": it if d > 0 else old}])
 	for l in card_delta(it, old):
-		out.append(["Deck: " + l[0], l[1]])
+		out.append(["Deck: " + l[0], l[1], {"card": l[2], "item": it if l[1] else old}])
 	if old != null:
 		out.append(["%s goes to the stash." % Data.item_name(old), true])
 	return out
