@@ -86,10 +86,10 @@ const CARDS := {
 	# O2: the Rambo Bow, a fresh arrow every turn for whoever took it off the elite bowman
 	"vomit": {"name": "Zombie Vomit", "type": "LINE", "cost": 0, "radius": 60, "dmg": 22, "speed": 9.0, "pool": false, "text": "ZOMBIE: a huge gout of vomit straight at the cursor. Blast {radius:m}.", "rarity": 3},
 	"monkeyclimb": {"name": "Monkey Climb", "type": "LINE", "cost": 0, "grapple": true, "range": 400, "pool": false, "text": "MONKEY: scale any wall or roof in reach.", "rarity": 2},
-	"rambobow": {"name": "Rambo Bow", "type": "ARC", "cost": 1, "radius": 46, "dmg": 14, "wind": 0.4, "bow": true, "pool": false, "text": "An explosive arrow that bursts on impact. A fresh one every turn this level. Every Jackal hunts the archer.", "rarity": 3},
+	"rambobow": {"name": "Rambo Bow", "type": "ARC", "cost": 1, "radius": 46, "dmg": 14, "wind": 0.4, "bow": true, "pool": false, "text": "An explosive arrow that bursts on impact. A fresh one every turn this level. Every enemy hunts the archer.", "rarity": 3},
 	# B6: the free card a soldier gets standing at a mounted M2
 	"mounted": {"name": "Mounted M2", "type": "AIM", "cost": 0, "dmg": [3, 4], "shots": 6, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.02, "spread": 0.05, "mounted": true, "pool": false, "text": "Free while you stand at the gun. {shots:W} heavy rounds, no kick. Once a turn.", "rarity": 2},
-	"roll": {"name": "Combat Roll", "type": "LINE", "cost": 1, "roll": true, "dist": 150, "text": "Roll up to {dist:m} without using movement. Fits through crawl-height gaps, and the next Jackal shot at you goes over your head.", "rarity": 0, "up": {"dist": 210}},
+	"roll": {"name": "Combat Roll", "type": "LINE", "cost": 1, "roll": true, "dist": 150, "text": "Roll up to {dist:m} without using movement. Fits through crawl-height gaps, and the next enemy shot at you goes over your head.", "rarity": 0, "up": {"dist": 210}},
 	"sprint": {"name": "Sprint", "type": "SELF", "cost": 1, "move": 130, "text": "Extra movement this turn.", "rarity": 0, "up": {"move": 190}},
 	"dash": {"name": "Dash", "type": "SELF", "cost": 0, "move": 80, "text": "A quick burst of movement.", "rarity": 0, "up": {"move": 120}},
 	"overwatch": {"name": "Overwatch", "type": "SELF", "cost": 1, "overwatch": true, "ow": 1, "text": "Fire at the first enemies that move into view.", "rarity": 1, "up": {"ow": 2}},
@@ -103,14 +103,14 @@ const CARDS := {
 	"fanhammer": {"name": "Fan the Hammer", "type": "AIM", "cost": 1, "dmg": [3, 4], "shots": 3, "range": FULL_RANGE, "gun": "pistol", "bounce": 1, "sway": 0.03, "spread": 0.1, "text": "{shots:W} wild pistol shots.", "rarity": 1, "up": {"shots": 4}},
 	"quickdraw": {"name": "Quickdraw", "type": "SELF", "cost": 0, "draw": 2, "text": "Draw {draw} cards.", "rarity": 1, "up": {"draw": 3}},
 	"hotshot": {"name": "Hot Shot", "type": "ALLY", "cost": 1, "adrshot": 40, "range": 140, "text": "A squadmate gains adrenaline.", "rarity": 1, "up": {"adrshot": 60}},
-	"flashbang": {"name": "Flashbang", "type": "ARC", "cost": 1, "radius": 52, "dmg": 2, "fuse": 70, "bounce": true, "wind": 1.0, "flash": true, "text": "Stuns every Jackal in the blast. Barely hurts.", "rarity": 2, "up": {"radius": 66}},
+	"flashbang": {"name": "Flashbang", "type": "ARC", "cost": 1, "radius": 52, "dmg": 2, "fuse": 70, "bounce": true, "wind": 1.0, "flash": true, "text": "Stuns every enemy in the blast. Barely hurts.", "rarity": 2, "up": {"radius": 66}},
 	"dartpistol": {"name": "Dart Pistol", "type": "AIM", "cost": 1, "dmg": [2, 3], "range": FULL_RANGE, "gun": "pistol", "bounce": 1, "sway": 0.02, "toxic": true, "text": "Poisons what it hits: Toxic for 3 rounds.", "rarity": 1, "up": {"dmg": [4, 5]}},
 	"defib": {"name": "Defib Paddles", "type": "MELEE", "cost": 1, "dmg": [4, 6], "range": 38, "knock": 3, "stun": true, "selfheal": 5, "text": "Stuns the target and heals you.", "rarity": 1, "up": {"selfheal": 8}},
 	"rocketjump": {"name": "Rocket Jump", "type": "LINE", "cost": 1, "jump": true, "jpow": 1.25, "rjump": true, "text": "A blast at your feet launches you and hurts anyone beside you.", "rarity": 1, "up": {"jpow": 1.5}},
 	"molotov": {"name": "Molotov", "type": "ARC", "cost": 1, "radius": 30, "dmg": 4, "wind": 1.0, "burnblast": true, "text": "Smashes on impact. Everything caught is Burning.", "rarity": 1, "up": {"radius": 40}},
 	"shapedcharge": {"name": "Shaped Charge", "type": "ARC", "cost": 1, "radius": 26, "dmg": 8, "fuse": 90, "wind": 0.6, "carve": 56, "text": "Small blast, huge hole. Drops structures.", "rarity": 1, "up": {"carve": 72}},
 	"haymaker": {"name": "Haymaker", "type": "MELEE", "cost": 1, "dmg": [6, 8], "range": 38, "knock": 11, "text": "Sends them flying. Aim the body at their friends.", "rarity": 1, "up": {"knock": 14}},
-	"taunt": {"name": "Taunt", "type": "SELF", "cost": 0, "taunt": true, "text": "Every Jackal with a shot at you takes it next phase.", "rarity": 1, "up": {"armor": 4}},
+	"taunt": {"name": "Taunt", "type": "SELF", "cost": 0, "taunt": true, "text": "Every enemy with a shot at you takes it next phase.", "rarity": 1, "up": {"armor": 4}},
 	"suppress": {"name": "Suppressing Fire", "type": "AIM", "cost": 1, "dmg": [2, 2], "shots": 5, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.06, "spread": 0.09, "supp": true, "text": "Everything hit is Suppressed.", "rarity": 1, "up": {"shots": 7}},
 	# weapon cards: only come from equipped weapons (G1)
 	"carbine": {"name": "Carbine Burst", "type": "AIM", "cost": 1, "dmg": [4, 5], "shots": 2, "range": FULL_RANGE, "gun": "smg", "bounce": 1, "sway": 0.04, "spread": 0.05, "text": "{shots:W} quick rounds.", "rarity": 0, "pool": false, "up": {"shots": 3}},
@@ -118,7 +118,7 @@ const CARDS := {
 	# letter weapons: temporary cards picked up in the field (L2)
 	"flameshot": {"name": "Flame Shot", "type": "AIM", "cost": 1, "dmg": [2, 3], "pellets": 7, "range": FULL_RANGE, "gun": "shotgun", "bounce": 0, "sway": 0.02, "spread": 0.12, "knock": 2, "chip": 7, "burn": true, "text": "A gout of fire. Chews wood.", "rarity": 2, "pool": false},
 	"lasergun": {"name": "Laser Gun", "type": "AIM", "cost": 1, "dmg": [9, 11], "range": FULL_RANGE, "gun": "sniper", "bounce": 3, "sway": 0.0, "pierce": true, "chip": 2, "text": "Pierces and bounces. No sway.", "rarity": 2, "pool": false},
-	"chaser": {"name": "Enemy Chaser", "type": "LINE", "cost": 1, "radius": 26, "dmg": 10, "speed": 6.5, "homing": true, "text": "A rocket that hunts the nearest Jackal.", "rarity": 2, "pool": false},
+	"chaser": {"name": "Enemy Chaser", "type": "LINE", "cost": 1, "radius": 26, "dmg": 10, "speed": 6.5, "homing": true, "text": "A rocket that hunts the nearest enemy.", "rarity": 2, "pool": false},
 	# mid and late letters: only turn up from level 2 (D, T) and level 3 (Z, G) on, see LETTER_FROM
 	"dropshot": {"name": "Drop Shot", "type": "ARC", "cost": 1, "radius": 38, "dmg": 14, "fuse": 200, "bounce": true, "wind": 0.3, "text": "A heavy bomb that bounces along the ground, then blows.", "rarity": 2, "pool": false},
 	"thundershot": {"name": "Thunder Shot", "type": "LINE", "cost": 1, "radius": 40, "dmg": 18, "speed": 7.0, "homing": true, "text": "A big rocket that hunts the nearest enemy.", "rarity": 3, "pool": false},
@@ -139,7 +139,7 @@ const CARDS := {
 	"holdline": {"name": "Hold the Line", "type": "SELF", "cost": 0, "od": true, "overwatch": true, "ow": 8, "text": "Eight overwatch shots: fire at everything that moves.", "rarity": 5},
 	"deadmans": {"name": "Dead Man's Hand", "type": "AIM", "cost": 0, "od": true, "dmg": [5, 7], "shots": 6, "range": FULL_RANGE, "gun": "pistol", "bounce": 2, "sway": 0.01, "spread": 0.03, "text": "Six fast pistol rounds.", "rarity": 5},
 	"smokescreen": {"name": "Smokescreen", "type": "ARC", "cost": 0, "od": true, "smoke": true, "multi": 3, "srad": 80.0, "sturns": 3, "wind": 0.6, "text": "Three big clouds in a row.", "rarity": 5},
-	"blight": {"name": "Blight Shell", "type": "SELF", "cost": 0, "od": true, "blight": true, "text": "Every Jackal on screen is Toxic for 3 rounds.", "rarity": 5},
+	"blight": {"name": "Blight Shell", "type": "SELF", "cost": 0, "od": true, "blight": true, "text": "Every enemy on screen is Toxic for 3 rounds.", "rarity": 5},
 	"triagefield": {"name": "Triage Field", "type": "SELF", "cost": 0, "od": true, "triage": 15, "range": 260, "text": "Squad within 13m: heal 15 and clear statuses.", "rarity": 5},
 	"barrage": {"name": "Barrage", "type": "ARC", "cost": 0, "od": true, "beacon": true, "barrage": 6, "wind": 0.6, "text": "Six shells walk across the marker. Right now.", "rarity": 5},
 	"airraid": {"name": "Air Raid", "type": "LINE", "cost": 0, "od": true, "jump": true, "jpow": 1.3, "frags": 3, "text": "Jump and drop three frags from the top of the arc.", "rarity": 5},
@@ -155,13 +155,13 @@ const CARDS := {
 	"ownet": {"name": "Overwatch Net", "type": "SELF", "cost": 0, "od": true, "duo": true, "ownet": 2, "text": "Every soldier gets 2 overwatch shots.", "rarity": 5},
 	"shockawe": {"name": "Shock and Awe", "type": "AIM", "cost": 0, "od": true, "duo": true, "dmg": [5, 6], "shots": 10, "range": FULL_RANGE, "gun": "mg", "bounce": 1, "sway": 0.03, "spread": 0.06, "supp": true, "text": "Ten ricocheting rounds that Suppress.", "rarity": 5},
 	"firestorm": {"name": "Firestorm", "type": "ARC", "cost": 0, "od": true, "duo": true, "radius": 52, "dmg": 16, "wind": 0.8, "burnblast": true, "fuelgas": true, "text": "Hex's gas, Vee's match: a huge burning FUEL-AIR blast.", "rarity": 5},
-	"slugcall": {"name": "SV-001 Slug", "type": "SELF", "cost": 0, "od": true, "slug": true, "text": "Call in the Metal Slug for a round. It rolls forward crushing Jackals and shells them.", "rarity": 5},
+	"slugcall": {"name": "SV-001 Slug", "type": "SELF", "cost": 0, "od": true, "slug": true, "text": "Call in the Metal Slug for a round. It rolls forward crushing enemies and shells them.", "rarity": 5},
 	# evolutions (M4): Epic+ card plus a specific kit
 	"heavym": {"name": "Heavy Machine Gun", "type": "AIM", "cost": 1, "dmg": [4, 4], "shots": 8, "range": FULL_RANGE, "gun": "mg", "bounce": 1, "sway": 0.04, "spread": 0.05, "pierce": true, "text": "H! {shots:W} piercing rounds.", "rarity": 3, "pool": false},
 	"firebomb": {"name": "Fire Bomb", "type": "ARC", "cost": 1, "radius": 46, "dmg": 15, "wind": 1.0, "burnblast": true, "text": "Blows on impact and sets everything Burning.", "rarity": 3, "pool": false},
 	# N2 Bolt, Combat Engineer: builds into the terrain
 	"sandbags": {"name": "Sandbags", "type": "ARC", "cost": 1, "build": "wall", "bw": 24, "bh": 20, "wind": 0.6, "text": "Throw a sandbag pack. A wall stacks up where it lands.", "rarity": 0, "up": {"bw": 32, "bh": 26}},
-	"sentry": {"name": "Sentry Gun", "type": "ARC", "cost": 2, "build": "sentry", "shp": 14, "sdmg": [4, 5], "wind": 0.4, "text": "Deploys a turret where it lands. At the end of your turn it shoots the nearest Jackal along its laser.", "rarity": 1, "up": {"shp": 20, "sdmg": [5, 7]}},
+	"sentry": {"name": "Sentry Gun", "type": "ARC", "cost": 2, "build": "sentry", "shp": 14, "sdmg": [4, 5], "wind": 0.4, "text": "Deploys a turret where it lands. At the end of your turn it shoots the nearest enemy along its laser.", "rarity": 1, "up": {"shp": 20, "sdmg": [5, 7]}},
 	"girder": {"name": "Girder", "type": "LINE", "cost": 1, "girder": true, "reach": 320, "gw": 56, "text": "Bolt a steel beam in place at the cursor, even in mid-air. Shoot its bolt and it drops and crushes.", "rarity": 1, "up": {"gw": 76}},
 	"jumppad": {"name": "Jump Pad", "type": "ARC", "cost": 1, "build": "pad", "pw": 28, "wind": 0.6, "text": "Throw a rubber pad. Soldiers and grenades bounce high off it.", "rarity": 0, "up": {"pw": 44}},
 	"rivetgun": {"name": "Rivet Gun", "type": "AIM", "cost": 1, "dmg": [3, 4], "shots": 3, "range": FULL_RANGE, "gun": "smg", "bounce": 0, "sway": 0.03, "spread": 0.04, "chip": 3, "text": "{shots:W} rivets. Punch through wood.", "rarity": 0, "up": {"shots": 4}},
@@ -169,27 +169,27 @@ const CARDS := {
 	"weld": {"name": "Weld Plate", "type": "ALLY", "cost": 1, "plate": 7, "range": 120, "text": "Bolt a steel plate onto a squadmate: armor until your next turn.", "rarity": 1, "up": {"plate": 11}},
 	"fortify": {"name": "Fortify", "type": "SELF", "cost": 0, "od": true, "fortify": 8, "range": 220, "text": "Squad within 11m: 8 armor and a concrete wall in front of each of them.", "rarity": 5},
 	"sentrynest": {"name": "Sentry Nest", "type": "SELF", "cost": 0, "od": true, "nest": 3, "text": "Three sentry guns unfold around Bolt.", "rarity": 5},
-	"ironcurtain": {"name": "Iron Curtain", "type": "SELF", "cost": 0, "od": true, "fortify": 12, "range": 400, "curtain": true, "text": "A huge concrete wall between the squad and the nearest Jackal, and 12 armor for everyone.", "rarity": 5},
+	"ironcurtain": {"name": "Iron Curtain", "type": "SELF", "cost": 0, "od": true, "fortify": 12, "range": 400, "curtain": true, "text": "A huge concrete wall between the squad and the nearest enemy, and 12 armor for everyone.", "rarity": 5},
 	"steelrain": {"name": "Steel Rain", "type": "ARC", "cost": 0, "od": true, "beacon": true, "rain": 5, "wind": 0.3, "text": "Five girders drop out of the sky across the marker.", "rarity": 5},
 	"junkcannon": {"name": "Junk Cannon", "type": "LINE", "cost": 0, "od": true, "radius": 44, "dmg": 20, "speed": 8.0, "junk": true, "text": "Fires a ton of scrap. Big blast, and it lands as a heap of steel.", "rarity": 5},
-	"buildcrew": {"name": "Build Crew", "type": "SELF", "cost": 0, "od": true, "duo": true, "fortify": 8, "range": 220, "rook_wall": true, "text": "Bolt walls up the squad while Rook kicks a Jackal into a fresh wall.", "rarity": 5},
+	"buildcrew": {"name": "Build Crew", "type": "SELF", "cost": 0, "od": true, "duo": true, "fortify": 8, "range": 220, "rook_wall": true, "text": "Bolt walls up the squad while Rook kicks an enemy into a fresh wall.", "rarity": 5},
 	"demoteam": {"name": "Demo Team", "type": "ARC", "cost": 0, "od": true, "duo": true, "beacon": true, "rain": 3, "barrage": 4, "wind": 0.4, "text": "Bolt drops three girders and Vee walks four shells across them.", "rarity": 5},
 	# N7 Track and Rex, K9 Handler: Rex never moves on his own, only when Track plays a dog card
-	"sicem": {"name": "Sic 'Em", "type": "LINE", "cost": 1, "dog": "bite", "reach": 260, "dmg": [6, 8], "knock": 5, "text": "Rex leaps at the Jackal by the cursor and bites. Knocks them back, maybe off a ledge.", "rarity": 0, "up": {"dmg": [9, 11]}},
+	"sicem": {"name": "Sic 'Em", "type": "LINE", "cost": 1, "dog": "bite", "reach": 260, "dmg": [6, 8], "knock": 5, "text": "Rex leaps at the enemy by the cursor and bites. Knocks them back, maybe off a ledge.", "rarity": 0, "up": {"dmg": [9, 11]}},
 	"fetch": {"name": "Fetch!", "type": "LINE", "cost": 1, "dog": "fetch", "reach": 300, "text": "Rex runs to the cursor and brings back loot, a crate's contents, or a prisoner.", "rarity": 0, "up": {"reach": 420}},
-	"guard": {"name": "Guard", "type": "ALLY", "cost": 1, "guard": true, "range": 260, "text": "Rex stands by a squadmate. The first Jackal that shoots at them gets tackled and Stunned instead.", "rarity": 1, "up": {"range": 400}},
+	"guard": {"name": "Guard", "type": "ALLY", "cost": 1, "guard": true, "range": 260, "text": "Rex stands by a squadmate. The first enemy that shoots at them gets tackled and Stunned instead.", "rarity": 1, "up": {"range": 400}},
 	"whistle": {"name": "Whistle", "type": "SELF", "cost": 0, "whistle": true, "text": "Rex runs back to Track's side. Draw a card.", "rarity": 0},
-	"hounds": {"name": "Release the Hounds", "type": "SELF", "cost": 0, "od": true, "hounds": 3, "text": "Three dogs burst out and each bites a different Jackal.", "rarity": 5},
+	"hounds": {"name": "Release the Hounds", "type": "SELF", "cost": 0, "od": true, "hounds": 3, "text": "Three dogs burst out and each bites a different enemy.", "rarity": 5},
 	"wolfpack": {"name": "Wolfpack", "type": "SELF", "cost": 0, "od": true, "hounds": 5, "hstun": true, "text": "Five dogs, and every bite Stuns.", "rarity": 5},
 	"supplyrun": {"name": "Supply Run", "type": "SELF", "cost": 0, "od": true, "supplyrun": true, "text": "Rex fetches every pickup and crate on screen.", "rarity": 5},
 	"stampede": {"name": "Stampede", "type": "LINE", "cost": 0, "od": true, "rush": true, "stab": 10, "pack": true, "text": "Track charges with the pack: 10 damage to every body he passes, then two dogs bite.", "rarity": 5},
-	"skyfall": {"name": "Skyfall", "type": "SELF", "cost": 0, "od": true, "hounds": 4, "hawk": true, "text": "The hawk dives on four Jackals: 6 damage and Marked.", "rarity": 5},
+	"skyfall": {"name": "Skyfall", "type": "SELF", "cost": 0, "od": true, "hounds": 4, "hawk": true, "text": "The hawk dives on four enemies: 6 damage and Marked.", "rarity": 5},
 	"meddog": {"name": "Med Dog", "type": "SELF", "cost": 0, "od": true, "duo": true, "meddog": 12, "text": "Rex runs Hex's kit to everyone: heal 12 each and +1 energy.", "rarity": 5},
-	"k9strike": {"name": "K9 Strike", "type": "SELF", "cost": 0, "od": true, "duo": true, "hounds": 3, "hmark": true, "text": "Dogs pin three Jackals and Mark them, and Moss gets a free Long Shot.", "rarity": 5},
+	"k9strike": {"name": "K9 Strike", "type": "SELF", "cost": 0, "od": true, "duo": true, "hounds": 3, "hmark": true, "text": "Dogs pin three enemies and Mark them, and Moss gets a free Long Shot.", "rarity": 5},
 	# N3 Gears, Slug Pilot, and R1 hijacked vehicles: "mech" cards only work from inside a vehicle
 	"vulcan": {"name": "Vulcan", "type": "AIM", "cost": 1, "mech": true, "dmg": [2, 3], "shots": 6, "range": FULL_RANGE, "gun": "mg", "bounce": 0, "sway": 0.04, "spread": 0.05, "text": "VEHICLE: the twin machine gun. {shots:W} rounds.", "rarity": 0, "up": {"shots": 8}},
 	"mcannon": {"name": "Walker Cannon", "type": "LINE", "cost": 2, "mech": true, "radius": 34, "dmg": 14, "speed": 9.0, "text": "VEHICLE: a shell straight at the cursor. Blast {radius:m}.", "rarity": 1, "up": {"dmg": 18}},
-	"stomp": {"name": "Stomp", "type": "MELEE", "cost": 1, "mech": true, "dmg": [9, 11], "range": 34, "knock": 3, "stun": true, "text": "VEHICLE: crush a Jackal next to you. Stuns.", "rarity": 0, "up": {"dmg": [12, 14]}},
+	"stomp": {"name": "Stomp", "type": "MELEE", "cost": 1, "mech": true, "dmg": [9, 11], "range": 34, "knock": 3, "stun": true, "text": "VEHICLE: crush an enemy next to you. Stuns.", "rarity": 0, "up": {"dmg": [12, 14]}},
 	"eject": {"name": "Eject!", "type": "LINE", "cost": 0, "mech": true, "eject": true, "radius": 56, "dmg": 20, "text": "VEHICLE: bail out. The empty vehicle charges where you aim and explodes. Blast {radius:m}.", "rarity": 1, "up": {"dmg": 26}},
 	"tankshell": {"name": "Tank Shell", "type": "LINE", "cost": 1, "mech": true, "radius": 42, "dmg": 15, "speed": 8.0, "text": "VEHICLE: the tank's main gun. Blast {radius:m}.", "rarity": 1},
 	"patchjob": {"name": "Patch Job", "type": "SELF", "cost": 2, "patch": true, "text": "On foot: climb back into a rebuilt walker at full HP.", "rarity": 1, "up": {"cost": 1}},
@@ -205,25 +205,25 @@ const CARDS := {
 	"handoff": {"name": "Hand-Off", "type": "ALLY", "cost": 1, "handoff": true, "range": 260, "text": "Pass the card to the right of this one to a squadmate.", "rarity": 1, "up": {"range": 400}},
 	"switch": {"name": "Switcheroo", "type": "ALLY", "cost": 0, "switch": true, "range": 600, "text": "Swap places with a squadmate.", "rarity": 5, "pool": false},
 	"synchronize": {"name": "Synchronize", "type": "SELF", "cost": 0, "od": true, "sync": true, "text": "Everyone's next card this turn is free.", "rarity": 5},
-	"stickycharge": {"name": "Sticky Charge", "type": "ARC", "cost": 1, "sticky": true, "radius": 34, "dmg": 13, "wind": 0.6, "text": "Sticks where it lands. Blows when you play a Clacker, or when a Jackal steps on it.", "rarity": 0, "up": {"dmg": 17}},
+	"stickycharge": {"name": "Sticky Charge", "type": "ARC", "cost": 1, "sticky": true, "radius": 34, "dmg": 13, "wind": 0.6, "text": "Sticks where it lands. Blows when you play a Clacker, or when an enemy steps on it.", "rarity": 0, "up": {"dmg": 17}},
 	"clacker": {"name": "Clacker", "type": "SELF", "cost": 0, "clacker": true, "text": "Set off your oldest Sticky Charge.", "rarity": 0},
 	"daisychain": {"name": "Daisy Chain", "type": "LINE", "cost": 0, "od": true, "daisy": 6, "text": "Lay six Sticky Charges in a line toward the cursor.", "rarity": 5},
-	"grab": {"name": "Grab", "type": "MELEE", "cost": 1, "dmg": [2, 3], "range": 34, "grab": true, "text": "Pick a Jackal up and carry him. Body Throw goes in your hand. He breaks free when the Jackals move.", "rarity": 0},
-	"bodythrow": {"name": "Body Throw", "type": "ARC", "cost": 0, "bodythrow": true, "dmg": 8, "wind": 0.2, "text": "Throw the Jackal you're holding. He takes the fall, and so does whatever he lands on.", "rarity": 5, "pool": false},
-	"suplex": {"name": "Suplex", "type": "MELEE", "cost": 1, "dmg": [8, 10], "range": 34, "suplex": true, "text": "Lift a Jackal over your head and drive him into the ground behind you.", "rarity": 1, "up": {"dmg": [11, 13]}},
-	"piledrive": {"name": "Piledriver", "type": "MELEE", "cost": 0, "od": true, "dmg": [22, 26], "range": 40, "piledrive": true, "text": "Leap up with a Jackal and slam down: a crater, and everything around it is Stunned.", "rarity": 5},
+	"grab": {"name": "Grab", "type": "MELEE", "cost": 1, "dmg": [2, 3], "range": 34, "grab": true, "text": "Pick an enemy up and carry it. Body Throw goes in your hand. It breaks free when the enemies move.", "rarity": 0},
+	"bodythrow": {"name": "Body Throw", "type": "ARC", "cost": 0, "bodythrow": true, "dmg": 8, "wind": 0.2, "text": "Throw the enemy you're holding. It takes the fall, and so does whatever it lands on.", "rarity": 5, "pool": false},
+	"suplex": {"name": "Suplex", "type": "MELEE", "cost": 1, "dmg": [8, 10], "range": 34, "suplex": true, "text": "Lift an enemy over your head and drive it into the ground behind you.", "rarity": 1, "up": {"dmg": [11, 13]}},
+	"piledrive": {"name": "Piledriver", "type": "MELEE", "cost": 0, "od": true, "dmg": [22, 26], "range": 40, "piledrive": true, "text": "Leap up with an enemy and slam down: a crater, and everything around it is Stunned.", "rarity": 5},
 	# N1 Finch, Scout
 	"zipline": {"name": "Zipline", "type": "LINE", "cost": 1, "zipline": true, "reach": 440, "pull": 70, "text": "Fire a line to the cursor. Finch and every squadmate within {pull:m} ride it there.", "rarity": 0, "up": {"reach": 600}},
-	"flare": {"name": "Flare", "type": "ARC", "cost": 1, "flare": 90, "wind": 0.5, "text": "Lights up every Jackal within {flare:m}: FLARED, they take +3 from everyone for 2 turns.", "rarity": 0, "up": {"flare": 130}},
-	"drone": {"name": "Recon Drone", "type": "SELF", "cost": 1, "drone": 1, "dmg": 9, "radius": 32, "text": "The drone flies over the nearest Jackal within 21m and drops a grenade on it.", "rarity": 1, "up": {"dmg": 13}},
+	"flare": {"name": "Flare", "type": "ARC", "cost": 1, "flare": 90, "wind": 0.5, "text": "Lights up every enemy within {flare:m}: FLARED, they take +3 from everyone for 2 turns.", "rarity": 0, "up": {"flare": 130}},
+	"drone": {"name": "Recon Drone", "type": "SELF", "cost": 1, "drone": 1, "dmg": 9, "radius": 32, "text": "The drone flies over the nearest enemy within 21m and drops a grenade on it.", "rarity": 1, "up": {"dmg": 13}},
 	"knives": {"name": "Throwing Knives", "type": "AIM", "cost": 1, "dmg": [3, 4], "shots": 2, "range": 520, "gun": "pistol", "bounce": 0, "sway": 0.02, "spread": 0.03, "text": "{shots:W} quick knives.", "rarity": 0, "up": {"shots": 3}},
 	"pathfinder": {"name": "Pathfinder", "type": "SELF", "cost": 0, "od": true, "rally": 120, "range": 2000, "squadenergy": 1, "text": "Every squadmate: +1 energy and +6m movement.", "rarity": 5},
 	"skyline": {"name": "Skyline", "type": "LINE", "cost": 0, "od": true, "zipline": true, "reach": 900, "pull": 2000, "text": "A line across the screen. The whole squad rides it.", "rarity": 5},
-	"starshell": {"name": "Starshell", "type": "ARC", "cost": 0, "od": true, "flare": 260, "wind": 0.3, "text": "A huge flare: every Jackal within 13m is FLARED.", "rarity": 5},
-	"dronestrike": {"name": "Drone Strike", "type": "SELF", "cost": 0, "od": true, "drone": 3, "dmg": 12, "radius": 36, "text": "Three drone runs on three Jackals.", "rarity": 5},
-	"rigged": {"name": "Rigged", "type": "SELF", "cost": 0, "od": true, "rigged": true, "text": "Every barrel, fuel tank and Jackal mine on screen blows.", "rarity": 5},
-	"paintedtarget": {"name": "Painted Target", "type": "SELF", "cost": 0, "od": true, "duo": true, "paint": true, "text": "Every Jackal on screen is FLARED, and Moss gets a free Long Shot.", "rarity": 5},
-	"payload": {"name": "Payload", "type": "SELF", "cost": 0, "od": true, "duo": true, "drone": 1, "dmg": 22, "radius": 54, "text": "The drone carries one of Vee's bazooka rounds onto the nearest Jackal.", "rarity": 5},
+	"starshell": {"name": "Starshell", "type": "ARC", "cost": 0, "od": true, "flare": 260, "wind": 0.3, "text": "A huge flare: every enemy within 13m is FLARED.", "rarity": 5},
+	"dronestrike": {"name": "Drone Strike", "type": "SELF", "cost": 0, "od": true, "drone": 3, "dmg": 12, "radius": 36, "text": "Three drone runs on three enemies.", "rarity": 5},
+	"rigged": {"name": "Rigged", "type": "SELF", "cost": 0, "od": true, "rigged": true, "text": "Every barrel, fuel tank and enemy mine on screen blows.", "rarity": 5},
+	"paintedtarget": {"name": "Painted Target", "type": "SELF", "cost": 0, "od": true, "duo": true, "paint": true, "text": "Every enemy on screen is FLARED, and Moss gets a free Long Shot.", "rarity": 5},
+	"payload": {"name": "Payload", "type": "SELF", "cost": 0, "od": true, "duo": true, "drone": 1, "dmg": 22, "radius": 54, "text": "The drone carries one of Vee's bazooka rounds onto the nearest enemy.", "rarity": 5},
 	# N4 Kage, Commando
 	"katana": {"name": "Katana", "type": "MELEE", "cost": 1, "dmg": [9, 11], "range": 60, "knock": 4, "text": "A long-reach slash.", "rarity": 0, "up": {"dmg": [12, 14]}},
 	"deflect": {"name": "Deflect", "type": "SELF", "cost": 1, "deflect": 1, "text": "Until your next turn, the next bullet that hits Kage flies back at whoever fired it.", "rarity": 0},
@@ -238,16 +238,16 @@ const CARDS := {
 	# N5 Volta, Gravitech
 	"magnet": {"name": "Magnet Gun", "type": "LINE", "cost": 1, "magnet": -1, "reach": 380, "text": "Yank the first body or barrel on the line toward Volta.", "rarity": 0, "up": {"reach": 520}},
 	"repulsor": {"name": "Repulsor", "type": "LINE", "cost": 1, "magnet": 1, "reach": 300, "text": "Blast the first body or barrel on the line away from Volta.", "rarity": 0, "up": {"reach": 420}},
-	"tesla": {"name": "Tesla Arc", "type": "SELF", "cost": 2, "tesla": 3, "dmg": [6, 7], "text": "Lightning hits the nearest Jackal within 15m and jumps to two more within 7m.", "rarity": 1, "up": {"dmg": [8, 9]}},
+	"tesla": {"name": "Tesla Arc", "type": "SELF", "cost": 2, "tesla": 3, "dmg": [6, 7], "text": "Lightning hits the nearest enemy within 15m and jumps to two more within 7m.", "rarity": 1, "up": {"dmg": [8, 9]}},
 	"singularity": {"name": "Singularity", "type": "ARC", "cost": 0, "od": true, "singularity": 140, "wind": 0.2, "text": "Everything within 7m is sucked to one point, then thrown.", "rarity": 5},
 	"railgun": {"name": "Rail Shot", "type": "AIM", "cost": 0, "od": true, "dmg": [20, 24], "range": FULL_RANGE, "gun": "sniper", "bounce": 0, "sway": 0.0, "pierce": true, "phase": true, "text": "A magnetic slug through every wall and body on the line.", "rarity": 5},
 	"blackhole": {"name": "Black Hole", "type": "ARC", "cost": 0, "od": true, "singularity": 220, "crushdmg": 10, "wind": 0.2, "text": "Everything within 11m is crushed together for 10, then thrown.", "rarity": 5},
-	"stormcage": {"name": "Storm Cage", "type": "SELF", "cost": 0, "od": true, "tesla": 7, "dmg": [8, 9], "tstun": true, "text": "Lightning jumps through seven Jackals and Stuns them.", "rarity": 5},
+	"stormcage": {"name": "Storm Cage", "type": "SELF", "cost": 0, "od": true, "tesla": 7, "dmg": [8, 9], "tstun": true, "text": "Lightning jumps through seven enemies and Stuns them.", "rarity": 5},
 	"shockwave": {"name": "Shockwave", "type": "SELF", "cost": 0, "od": true, "shockwave": 180, "text": "Everything within 9m is blown away from Volta.", "rarity": 5},
 	"delivery": {"name": "Delivery", "type": "SELF", "cost": 0, "od": true, "duo": true, "delivery": true, "text": "Vee gets two free Frag Grenades that ignore wind.", "rarity": 5},
-	"slingshot": {"name": "Slingshot", "type": "SELF", "cost": 0, "od": true, "duo": true, "slingshot": true, "text": "Volta yanks the nearest Jackal into Rook's punch: 12 damage and sent flying.", "rarity": 5},
+	"slingshot": {"name": "Slingshot", "type": "SELF", "cost": 0, "od": true, "duo": true, "slingshot": true, "text": "Volta yanks the nearest enemy into Rook's punch: 12 damage and sent flying.", "rarity": 5},
 	# N6 Brass, Forward Officer
-	"designator": {"name": "Designator", "type": "ARC", "cost": 1, "beacon": true, "bombs": 1, "wind": 0.3, "text": "Paint a spot. A shell lands there when the Jackals' phase starts.", "rarity": 0, "up": {"bombs": 2}},
+	"designator": {"name": "Designator", "type": "ARC", "cost": 1, "beacon": true, "bombs": 1, "wind": 0.3, "text": "Paint a spot. A shell lands there when the enemy phase starts.", "rarity": 0, "up": {"bombs": 2}},
 	"supplydrop": {"name": "Supply Drop", "type": "SELF", "cost": 2, "supply": 1, "text": "Supply crates: {supply}. Each one lets you pick one of three cards for Brass's hand, free to play this turn.", "rarity": 1, "up": {"supply": 2}},
 	"orders": {"name": "Orders", "type": "ALLY", "cost": 1, "orders": 1, "range": 320, "text": "A squadmate gets +1 energy and draws a card.", "rarity": 0, "up": {"range": 480}},
 	"dangerclose": {"name": "Danger Close", "type": "ARC", "cost": 0, "od": true, "beacon": true, "bombs": 7, "wind": 0.3, "text": "A carpet of seven shells around the marker next phase.", "rarity": 5},
@@ -256,13 +256,13 @@ const CARDS := {
 	"airdrop": {"name": "Airdrop", "type": "SELF", "cost": 0, "od": true, "supply": 3, "text": "Three crates: pick three cards.", "rarity": 5},
 	"firemission": {"name": "Fire Mission", "type": "ARC", "cost": 0, "od": true, "duo": true, "beacon": true, "bombs": 8, "wind": 0.3, "text": "Vee's mortar and Brass's battery together: eight shells next phase.", "rarity": 5},
 	# N8 Sable, Vharr Splicer
-	"tongue": {"name": "Tongue", "type": "LINE", "cost": 1, "magnet": -1, "tongue": true, "reach": 320, "text": "Yank the first body on the line to Sable, Jackal or squadmate.", "rarity": 0, "up": {"reach": 440}},
-	"acidspit": {"name": "Acid Spit", "type": "ARC", "cost": 1, "acid": 40, "dmg": 5, "radius": 24, "wind": 0.4, "text": "A glob that leaves an acid puddle for 3 turns: 3 damage to every Jackal in it after the Jackals move.", "rarity": 0, "up": {"dmg": 8}},
-	"mindlink": {"name": "Mindlink", "type": "MELEE", "cost": 2, "mindlink": 1, "range": 300, "dmg": [1, 1], "knock": 0, "text": "Take over a Jackal or alien (30 HP or less) for one turn: it fights its own side.", "rarity": 1},
-	"broodcall": {"name": "Brood Call", "type": "SELF", "cost": 0, "od": true, "brood": 3, "text": "Three Skitters burst out of the ground and fight for you through the next Jackal phase.", "rarity": 5},
-	"phaseshift": {"name": "Phase Shift", "type": "SELF", "cost": 0, "od": true, "blink": 480.0, "vanish": true, "text": "Blink behind a Jackal and vanish.", "rarity": 5},
+	"tongue": {"name": "Tongue", "type": "LINE", "cost": 1, "magnet": -1, "tongue": true, "reach": 320, "text": "Yank the first body on the line to Sable, enemy or squadmate.", "rarity": 0, "up": {"reach": 440}},
+	"acidspit": {"name": "Acid Spit", "type": "ARC", "cost": 1, "acid": 40, "dmg": 5, "radius": 24, "wind": 0.4, "text": "A glob that leaves an acid puddle for 3 turns: 3 damage to every enemy in it after the enemies move.", "rarity": 0, "up": {"dmg": 8}},
+	"mindlink": {"name": "Mindlink", "type": "MELEE", "cost": 2, "mindlink": 1, "range": 300, "dmg": [1, 1], "knock": 0, "text": "Take over an enemy (30 HP or less) for one turn: it fights its own side.", "rarity": 1},
+	"broodcall": {"name": "Brood Call", "type": "SELF", "cost": 0, "od": true, "brood": 3, "text": "Three Skitters burst out of the ground and fight for you through the next enemy phase.", "rarity": 5},
+	"phaseshift": {"name": "Phase Shift", "type": "SELF", "cost": 0, "od": true, "blink": 480.0, "vanish": true, "text": "Blink behind an enemy and vanish.", "rarity": 5},
 	"acidrain": {"name": "Acid Rain", "type": "ARC", "cost": 0, "od": true, "acid": 120, "dmg": 8, "radius": 60, "wind": 0.3, "text": "A downpour of acid: a 6m puddle.", "rarity": 5},
-	"hivemind": {"name": "Hive Mind", "type": "SELF", "cost": 0, "od": true, "hivemind": 3, "text": "The three Jackals nearest Sable fight for you for a turn.", "rarity": 5},
+	"hivemind": {"name": "Hive Mind", "type": "SELF", "cost": 0, "od": true, "hivemind": 3, "text": "The three enemies nearest Sable fight for you for a turn.", "rarity": 5},
 	"domefield": {"name": "Dome Field", "type": "SELF", "cost": 0, "od": true, "domes": 2, "drange": 2000.0, "text": "A Vharr dome over every squadmate.", "rarity": 5},
 	"bilebomb": {"name": "Bile Bomb", "type": "ARC", "cost": 0, "od": true, "duo": true, "acid": 90, "dmg": 16, "radius": 48, "wind": 0.6, "text": "Vee's grenade, Sable's bile: a big blast that leaves acid.", "rarity": 5},
 }
@@ -270,7 +270,7 @@ const CARDS := {
 # gets in hand while driving. A soldier's own HP is safe until the vehicle breaks.
 # pitch: the one-line reason to climb in, shown on hover and when boarding.
 const VEHICLES := {
-	"walker": {"name": "WALKER", "hp": 30, "seat": 22, "move": 0, "cards": ["vulcan", "stomp", "eject"], "pitch": "All-rounder: a twin MG, and Stomp crushes and stuns Jackals next to you."},
+	"walker": {"name": "WALKER", "hp": 30, "seat": 22, "move": 0, "cards": ["vulcan", "stomp", "eject"], "pitch": "All-rounder: a twin MG, and Stomp crushes and stuns enemies next to you."},
 	"bike": {"name": "BIKE", "hp": 16, "seat": 8, "move": 140, "cards": ["vulcan", "eject"], "pitch": "Fast but flimsy: race across the map, then bail out as a bomb."},
 	"tank": {"name": "TANK", "hp": 44, "seat": 16, "move": -40, "cards": ["tankshell", "vulcan", "eject"], "pitch": "The toughest hull and a big-blast main gun, but slow."},
 }
@@ -299,8 +299,9 @@ const STATUS := {
 	"flamegod": {"name": "FLAMEGOD", "short": "FLAME", "c": Color("ff9a3d"), "text": "Takes no damage. Its bullets set what they hit on fire."},
 	"vest": {"name": "VEST", "short": "VEST", "c": Color("9fb4c9"), "text": "Takes half damage."},
 	"fat": {"name": "FAT", "short": "FAT", "c": Color("ffb070"), "text": "+10 HP and 50% bigger blasts."},
-	"zombie": {"name": "ZOMBIE", "short": "ZOMB", "c": Color("9df25c"), "text": "Can't go down."},
-	"roll": {"name": "ROLLING", "short": "ROLL", "c": Color("e8dcc2"), "text": "The next Jackal shot at it goes over its head."},
+	"zombie": {"name": "ZOMBIE", "short": "ZOMB", "c": Color("9df25c"), "text": "Can't go down. Zombie Vomit leaves the hand when this ends."},
+	"monkey": {"name": "MONKEY", "short": "MONK", "c": Color("c9a26a"), "text": "Can scale walls. Monkey Climb leaves the hand when this ends."},
+	"roll": {"name": "ROLLING", "short": "ROLL", "c": Color("e8dcc2"), "text": "The next enemy shot at it goes over its head."},
 	"cluster": {"name": "CLUSTER", "short": "CLUS", "c": Color("ffd23a"), "text": "Your next grenades burst into bomblets."},
 	"nades": {"name": "GRENADE KIT", "short": "NADE", "c": Color("8fbf4a"), "text": "Throws a grenade on its next attack."},
 }
@@ -313,22 +314,22 @@ const BONUSES := {
 	"vest": {"name": "VEST", "glyph": "V", "c": Color("9fb4c9"), "text": "Half damage taken for this turn and the next."},
 	"medkit": {"name": "MEDKIT", "glyph": "+", "c": Color("62d26f"), "text": "Heals 15 at once."},
 	"cluster": {"name": "CLUSTER", "glyph": "C", "c": Color("ffd23a"), "text": "Your next 2 grenades burst into bouncing bomblets."},
-	"nadekit": {"name": "GRENADE KIT", "glyph": "G", "c": Color("8fbf4a"), "text": "Two Frag Grenades that stay in hand until thrown. A Jackal throws one on its next move."},
+	"nadekit": {"name": "GRENADE KIT", "glyph": "G", "c": Color("8fbf4a"), "text": "Two Frag Grenades that stay in hand until thrown. An enemy throws one on its next move."},
 	# R6: Metal Slug transformations. All upside for a soldier; a Jackal only gets the Fat HP
 	"fat": {"name": "FAT", "glyph": "F", "c": Color("ffb070"), "text": "+10 HP and 50% bigger blasts for this turn and the next."},
-	"zombie": {"name": "ZOMBIE", "glyph": "Z", "c": Color("9df25c"), "text": "Two huge Zombie Vomit cards, and you can't go down for this turn and the next."},
-	"monkey": {"name": "MONKEY", "glyph": "M", "c": Color("c9a26a"), "text": "Two free Monkey Climbs: scale any wall or roof in reach. They stay until used."},
+	"zombie": {"name": "ZOMBIE", "glyph": "Z", "c": Color("9df25c"), "text": "Two huge Zombie Vomit cards, and you can't go down. This turn and the next."},
+	"monkey": {"name": "MONKEY", "glyph": "M", "c": Color("c9a26a"), "text": "Two free Monkey Climbs: scale any wall or roof in reach. This turn and the next."},
 }
 const BONUS_TURNS := 2
 const PAD_FIRST := [1, 2]   # rounds until each pad's first bonus (pads take turns)
 const PAD_RESET := 3        # rounds until a pad has its next bonus ready
 const TAGS := {
 	"topgun": {"name": "TOP GUN!", "text": "A kill from the top of a jump: +15 adrenaline."},
-	"skeet": {"name": "SKEET!", "text": "Shot a Jackal another soldier launched: double damage, +1 energy."},
-	"pileup": {"name": "PILE-UP", "text": "A launched body hit another Jackal: both stunned."},
-	"pinball": {"name": "PINBALL", "text": "One bullet hit 2+ Jackals: draw a card."},
+	"skeet": {"name": "SKEET!", "text": "Shot an enemy another soldier launched: double damage, +1 energy."},
+	"pileup": {"name": "PILE-UP", "text": "A launched body hit another enemy: both stunned."},
+	"pinball": {"name": "PINBALL", "text": "One bullet hit 2+ enemies: draw a card."},
 	"fuelair": {"name": "FUEL-AIR", "text": "Blast inside smoke or gas: radius +50%."},
-	"domino": {"name": "DOMINO", "text": "Debris crushed 2+ Jackals: +1 energy to everyone and a loot drop."},
+	"domino": {"name": "DOMINO", "text": "Debris crushed 2+ enemies: +1 energy to everyone and a loot drop."},
 	"skydiver": {"name": "SKY DIVER", "text": "Kill while airborne: the card is refunded."},
 	"crossfire": {"name": "CROSSFIRE", "text": "Hit from both sides in one turn: suppressed."},
 }
@@ -390,7 +391,7 @@ const ITEMS := {
 	"twinrev": {"name": "Twin Revolvers", "slot": "weapon", "keystone": "moss", "cards": ["pistol", "pistol"], "text": "KEYSTONE: adds 2 Sidearms. Every Sidearm fires twice at 60%."},
 	"overcharger": {"name": "Overcharger Rig", "slot": "armor", "keystone": "hex", "stats": {"hp": 3}, "text": "KEYSTONE: duo Overdrives with this soldier need only one full bar."},
 	"canister": {"name": "Canister Launcher", "slot": "weapon", "keystone": "hex", "cards": ["smoke", "smoke"], "text": "KEYSTONE: adds 2 Smoke Cans. Smoke cards cost 0 and bounce."},
-	"weathervane": {"name": "Weather Vane", "slot": "kit", "keystone": "hex", "stats": {"luck": 1}, "text": "KEYSTONE: your gas drifts toward the nearest Jackal, not with the wind."},
+	"weathervane": {"name": "Weather Vane", "slot": "kit", "keystone": "hex", "stats": {"luck": 1}, "text": "KEYSTONE: your gas drifts toward the nearest enemy, not with the wind."},
 	"medrig": {"name": "Med-Rig Plate", "slot": "armor", "keystone": "hex", "stats": {"hp": 4}, "text": "KEYSTONE: every heal you give also gives you that much armor."},
 	"howitzer": {"name": "Howitzer Sights", "slot": "kit", "keystone": "vee", "stats": {"blast": 0.08}, "text": "KEYSTONE: Airstrike Beacon costs 1 less and calls 2 more bombs."},
 	"lizard": {"name": "Iron Lizard", "slot": "weapon", "keystone": "vee", "cards": ["bazooka", "bazooka"], "text": "KEYSTONE: adds 2 Bazookas. Rockets that hit the ground crawl along it."},
@@ -407,7 +408,7 @@ const ITEMS := {
 	"carabiner": {"name": "Carabiner", "slot": "kit", "keystone": "finch", "stats": {"move": 30}, "text": "KEYSTONE: Zipline costs 0."},
 	"flaregun": {"name": "Flare Gun", "slot": "weapon", "keystone": "finch", "cards": ["flare"], "text": "KEYSTONE: adds a Flare. Flares cost 0."},
 	"dronebay": {"name": "Drone Bay", "slot": "kit", "keystone": "finch", "stats": {"luck": 1}, "text": "KEYSTONE: Recon Drone costs 0."},
-	"thermite": {"name": "Thermite Blades", "slot": "kit", "keystone": "finch", "stats": {"aim_dmg": 1}, "text": "KEYSTONE: Finch's knives set Jackals Burning."},
+	"thermite": {"name": "Thermite Blades", "slot": "kit", "keystone": "finch", "stats": {"aim_dmg": 1}, "text": "KEYSTONE: Finch's knives set enemies Burning."},
 	"mirrorblade": {"name": "Mirror Blade", "slot": "weapon", "keystone": "kage", "stats": {"aim_dmg": 1}, "text": "KEYSTONE: Deflect costs 0."},
 	"shinobi": {"name": "Shinobi Garb", "slot": "armor", "keystone": "kage", "stats": {"hp": 3}, "text": "KEYSTONE: Kage's kills make her PREDATOR."},
 	"climbclaws": {"name": "Climbing Claws", "slot": "kit", "keystone": "kage", "stats": {"move": 30}, "text": "KEYSTONE: Wall Jump draws a card."},
@@ -422,7 +423,7 @@ const ITEMS := {
 	"radiopack": {"name": "Radio Pack", "slot": "kit", "keystone": "brass", "stats": {"armor_turn": 1}, "text": "KEYSTONE: Brass starts every mission with a Slug call."},
 	"phaseorgan": {"name": "Phase Organ", "slot": "kit", "keystone": "sable", "stats": {"move": 30}, "text": "KEYSTONE: every Blink draws a card."},
 	"acidgland": {"name": "Acid Gland", "slot": "weapon", "keystone": "sable", "cards": ["acidspit"], "text": "KEYSTONE: adds an Acid Spit. Acid deals 5 instead of 3."},
-	"psicrown": {"name": "Psi Crown", "slot": "armor", "keystone": "sable", "stats": {"hp": 3}, "text": "KEYSTONE: mindlinked Jackals stay yours for two turns."},
+	"psicrown": {"name": "Psi Crown", "slot": "armor", "keystone": "sable", "stats": {"hp": 3}, "text": "KEYSTONE: mindlinked enemies stay yours for two turns."},
 	"wardencore": {"name": "Warden Core", "slot": "armor", "keystone": "sable", "stats": {"hp": 4}, "text": "KEYSTONE: Sable starts every turn under a dome."},
 	"xrayscope": {"name": "X-Ray Scope", "slot": "weapon", "keystone": "moss", "stats": {"aim_dmg": 1}, "text": "KEYSTONE: AIM shots that pass through a wall deal +4 damage."},
 	"radiohq": {"name": "Field Radio", "slot": "kit", "keystone": "hex", "stats": {"luck": 1}, "text": "KEYSTONE: Hand-Off also gives the receiver +1 energy."},
@@ -435,7 +436,7 @@ const ITEMS := {
 	"chokechain": {"name": "Choke Chain", "slot": "weapon", "keystone": "track", "cards": ["sicem"], "text": "KEYSTONE: adds a Sic 'Em. Sic 'Em costs 0."},
 	"treatbag": {"name": "Treat Bag", "slot": "kit", "keystone": "track", "stats": {"luck": 1}, "text": "KEYSTONE: Fetch costs 0."},
 	"k9vest": {"name": "K9 Vest", "slot": "armor", "keystone": "track", "stats": {"hp": 4}, "text": "KEYSTONE: Rex has double HP and shrugs off 3 damage from every hit."},
-	"hawkhood": {"name": "Hawk Hood", "slot": "kit", "keystone": "track", "stats": {"armor_turn": 1}, "text": "KEYSTONE: every turn the hawk dives on the Jackal nearest Track and Marks it."},
+	"hawkhood": {"name": "Hawk Hood", "slot": "kit", "keystone": "track", "stats": {"armor_turn": 1}, "text": "KEYSTONE: every turn the hawk dives on the enemy nearest Track and Marks it."},
 	"jetboots": {"name": "Jet Boots", "slot": "kit", "stats": {"jet": 90}, "text": "Press J, then hold the mouse to fly toward the cursor. Fuel refills each turn you start on the ground."},
 	"guidance": {"name": "Guidance Chip", "slot": "kit", "stats": {"aim_dmg": 1}, "text": "Rockets think for themselves."},
 	"napalmmix": {"name": "Napalm Mix", "slot": "kit", "stats": {"blast": 0.06}, "text": "Sticky, smelly, very flammable."},
@@ -512,7 +513,7 @@ const ELITES := {
 	"armored": {"name": "ARMORED", "text": "Bullets do half damage. Blast or crush it."},
 	"volatile": {"name": "VOLATILE", "text": "Explodes when it dies."},
 	"veteran": {"name": "VETERAN", "text": "Shoots like the alert is maxed."},
-	"medic": {"name": "MEDIC", "text": "Heals nearby Jackals each turn."},
+	"medic": {"name": "MEDIC", "text": "Heals the enemies near it each turn."},
 	"shielded": {"name": "SHIELDED", "text": "Carries a riot shield."},
 	# Vharr elites (E7): only aliens roll these, and only these.
 	"brood": {"name": "BROOD", "vharr": true, "text": "Splits into two half-strength copies when it dies."},
@@ -536,6 +537,11 @@ const DOG_TAGS := 2        # going down spends a tag; going down with none left 
 const RECRUIT_PRICE := 80
 const TAG_PRICE := 70
 const XTRAIN_PRICE := 60   # P3: Barracks cross-training
+const SALVAGE_DEAL := [300, 4]     # P5: scrip paid, Salvage got, at the Quartermaster from Act III
+const BLACK_MARKET_PRICE := 900   # P5: a random Legendary item, from Act III
+const FINAL_GATE_CAP := 2        # P6: aliens alive from the Gate at once in the war's last op (4 elsewhere)
+const FINAL_BOSS_K := 1.0         # P6: the last op's flagship HP and plate against the act's (was 1.2)
+const LATE_MARKET_ACT := 2        # P5: act index (0 = Act I) the late sinks open
 const DRILL_PRICE := 60    # B5: Drill Sergeant, one level for a soldier behind the squad's best
 
 func cross_ok(key: String) -> bool:
@@ -615,7 +621,7 @@ const SQUAD_DEFS := [
 	{"key": "finch", "name": "FINCH", "cls": "Scout", "hp": 20, "dodge": 16, "spd": 260,
 	 "deck": ["zipline", "flare", "drone", "knives", "knives", "pistol", "sprint", "roll", "drill"],
 	 "pool": ["zipline", "flare", "drone", "knives", "pistol", "sprint", "roll", "dash", "smoke", "grapple", "frag", "tagshot", "quickdraw"],
-	 "trait": ["Light Feet", "The fastest soldier in the squad, and she never sets off Jackal mines."], "bio": "Ran messages through three sieges. Never got caught."},
+	 "trait": ["Light Feet", "The fastest soldier in the squad, and she never sets off enemy mines."], "bio": "Ran messages through three sieges. Never got caught."},
 	{"key": "kage", "name": "KAGE", "cls": "Commando", "hp": 22, "dodge": 18, "spd": 215,
 	 "deck": ["katana", "katana", "deflect", "walljump", "vanish", "pistol", "sprint", "knife", "drill"],
 	 "pool": ["katana", "deflect", "walljump", "vanish", "knife", "pistol", "sprint", "roll", "smoke", "grapple", "dash"],
@@ -667,7 +673,7 @@ const BRANCHES := {
 		{"id": "sentinel", "name": "Sentinel", "od": "holdline", "keystone": "claymore",
 		 "chain": {"name": "DUG IN", "text": "Dig In, then Overwatch: overwatch shots are crits."},
 		 "perks": [{"id": "sentinel", "name": "Sentinel", "text": "Overwatch fires twice."},
-			{"id": "hairtrigger", "name": "Hair Trigger", "text": "Overwatch also fires when a Jackal shoots or throws, not only when it moves."},
+			{"id": "hairtrigger", "name": "Hair Trigger", "text": "Overwatch also fires when an enemy shoots or throws, not only when it moves."},
 			{"id": "tracker", "name": "Motion Tracker", "text": "Energy left at the end of your turn becomes overwatch shots."}]},
 		{"id": "gunslinger", "name": "Gunslinger", "od": "deadmans", "keystone": "twinrev",
 		 "chain": {"name": "SIX SHOOTER", "text": "Three AIM cards in a row: a free Sidearm lands in your hand."},
@@ -694,8 +700,8 @@ const BRANCHES := {
 		{"id": "chemist", "name": "Chemist", "od": "blight", "keystone": "weathervane",
 		 "chain": {"name": "THERMOBARIC", "text": "A blast inside Hex's gas is a FUEL-AIR with double radius."},
 		 "perks": [{"id": "fieldkit", "name": "Field Kit", "text": "Hex draws 1 extra card each turn."},
-			{"id": "badbatch", "name": "Bad Batch", "text": "Hex's heals poison Jackals within 4.5m of the patient."},
-			{"id": "pandemic", "name": "Pandemic", "text": "Toxic Jackals spread Toxic to their friends when they die."}]},
+			{"id": "badbatch", "name": "Bad Batch", "text": "Hex's heals poison enemies within 4.5m of the patient."},
+			{"id": "pandemic", "name": "Pandemic", "text": "Toxic enemies spread Toxic to their friends when they die."}]},
 		{"id": "surgeon", "name": "Battle Surgeon", "od": "triagefield", "keystone": "medrig",
 		 "chain": {"name": "SCRUBBED IN", "text": "Heal, then Shotgun on the same turn: +3 pellets."},
 		 "perks": [{"id": "triage", "name": "Triage", "text": "Heals restore +4 more HP."},
@@ -731,14 +737,14 @@ const BRANCHES := {
 		{"id": "sapper", "name": "Sapper", "od": "daisychain", "keystone": "remotedet",
 		 "chain": {"name": "SET AND FORGET", "text": "Sticky Charge, then Clacker: the blast is 50% bigger."},
 		 "perks": [{"id": "bigcharge", "name": "Shaped Charges", "text": "Sticky Charges blast +10 wider."},
-			{"id": "tripwire", "name": "Tripwire", "text": "Sticky Charges blow when a Jackal comes within 2.5m, not just on top."},
+			{"id": "tripwire", "name": "Tripwire", "text": "Sticky Charges blow when an enemy comes within 2.5m, not just on top."},
 			{"id": "chainreact", "name": "Chain Reaction", "text": "Clacker sets off every Sticky Charge at once, each +4 damage."}]},
 	],
 	"rook": [
 		{"id": "bowler", "name": "Bowler", "od": "rush", "keystone": "gauntlet",
-		 "chain": {"name": "SPARE", "text": "When a squadmate SKEETs a Jackal Rook launched, Rook gets +1 energy too."},
+		 "chain": {"name": "SPARE", "text": "When a squadmate SKEETs an enemy Rook launched, Rook gets +1 energy too."},
 		 "perks": [{"id": "bulldozer", "name": "Bulldozer", "text": "Bodies Rook launches deal double collision damage."},
-			{"id": "ricobody", "name": "Ricochet Body", "text": "Jackals Rook launches bounce off the first wall instead of stopping."},
+			{"id": "ricobody", "name": "Ricochet Body", "text": "Enemies Rook launches bounce off the first wall instead of stopping."},
 			{"id": "strike", "name": "STRIKE!", "text": "One body that hits 3 others: +1 energy and a card for Rook."}]},
 		{"id": "juggernaut", "name": "Juggernaut", "od": "immovable", "keystone": "riotshield",
 		 "chain": {"name": "COME AND GET IT", "text": "Taunt, then Dig In: double armor."},
@@ -746,19 +752,19 @@ const BRANCHES := {
 			{"id": "secondwind", "name": "Second Wind", "text": "Once per mission, survive a killing blow at 1 HP."},
 			{"id": "payback", "name": "Payback", "text": "Armor left when Rook's turn starts is added to his next hit."}]},
 		{"id": "heavy", "name": "Heavy Gunner", "od": "leadrain", "keystone": "ammobelt",
-		 "chain": {"name": "PINNED", "text": "Suppress 2+ Jackals, then push the line: +1 energy for the squad."},
+		 "chain": {"name": "PINNED", "text": "Suppress 2+ enemies, then push the line: +1 energy for the squad."},
 		 "perks": [{"id": "bipod", "name": "Bipod", "text": "Heavy MG, Burst Fire and Suppressing Fire sway half as much."},
 			{"id": "pindown", "name": "Pin Down", "text": "Rook's machine-gun hits Suppress."},
 			{"id": "hosepipe", "name": "Hosepipe", "text": "Rook's machine-gun rounds pierce bodies and shred wood."}]},
 		{"id": "breacher", "name": "Breacher", "od": "breach", "keystone": "zantetsu",
 		 "chain": {"name": "ZIP STRIKE", "text": "Grapple, then Knife: refund 1 energy."},
 		 "perks": [{"id": "charge", "name": "Charge!", "text": "+3m movement every turn."},
-			{"id": "hookshot", "name": "Hookshot", "text": "Grappling next to a Jackal yanks it off its feet toward Rook."},
+			{"id": "hookshot", "name": "Hookshot", "text": "Grappling next to an enemy yanks it off its feet toward Rook."},
 			{"id": "blitz", "name": "Blitz", "text": "Every push puts a free Knife in Rook's hand."}]},
 		{"id": "wrestler", "name": "Wrestler", "od": "piledrive", "keystone": "luchamask",
 		 "chain": {"name": "TAG OUT", "text": "Grab, then Body Throw: refund 1 energy."},
 		 "perks": [{"id": "grip", "name": "Iron Grip", "text": "Grab costs 0."},
-			{"id": "bodyslam", "name": "Body Slam", "text": "Thrown and suplexed Jackals take +6 damage."},
+			{"id": "bodyslam", "name": "Body Slam", "text": "Thrown and suplexed enemies take +6 damage."},
 			{"id": "titan", "name": "Titan", "text": "Rook can grab and suplex Brutes and heavy aliens too."}]},
 	],
 	"bolt": [
@@ -776,7 +782,7 @@ const BRANCHES := {
 		 "chain": {"name": "CUT LOOSE", "text": "Girder, then drop it the same turn: refund 1 energy."},
 		 "perks": [{"id": "heavysteel", "name": "Heavy Steel", "text": "Bolt's girders are twice as thick and crush harder."},
 			{"id": "longspan", "name": "Long Span", "text": "Bolt's girders are 50% longer and reach twice as far."},
-			{"id": "piledriver", "name": "Pile Driver", "text": "A girder placed over a Jackal drops on it at once."}]},
+			{"id": "piledriver", "name": "Pile Driver", "text": "A girder placed over an enemy drops on it at once."}]},
 		{"id": "scrapper", "name": "Scrapper", "od": "junkcannon", "keystone": "magnetglove",
 		 "chain": {"name": "SCRAPHEAP", "text": "A Big Wrench kill puts a free Sandbags in Bolt's hand."},
 		 "perks": [{"id": "salvager", "name": "Salvager", "text": "Bolt's kills put a free Sandbags in his hand, once a turn."},
@@ -796,9 +802,9 @@ const BRANCHES := {
 			{"id": "scrounger", "name": "Scrounger", "text": "Every Fetch digs up 10 scrip."}]},
 		{"id": "guarddog", "name": "Guard Dog", "od": "stampede", "keystone": "k9vest",
 		 "chain": {"name": "ON GUARD", "text": "Guard, then any attack card: the guarded squadmate gets 5 armor."},
-		 "perks": [{"id": "hardtackle", "name": "Hard Tackle", "text": "Guard tackles deal +6 damage and throw the Jackal back."},
+		 "perks": [{"id": "hardtackle", "name": "Hard Tackle", "text": "Guard tackles deal +6 damage and throw the enemy back."},
 			{"id": "watchdog", "name": "Watchdog", "text": "When Rex isn't guarding anyone, he guards Track."},
-			{"id": "loyal", "name": "Loyal", "text": "Rex keeps guarding after a tackle, once per Jackal."}]},
+			{"id": "loyal", "name": "Loyal", "text": "Rex keeps guarding after a tackle, once per enemy."}]},
 		{"id": "falconer", "name": "Falconer", "od": "skyfall", "keystone": "hawkhood",
 		 "chain": {"name": "THE HUNT", "text": "Whistle, then Sic 'Em: the bite deals double and Marks."},
 		 "perks": [{"id": "markbite", "name": "Marked Prey", "text": "Rex's bites Mark."},
@@ -836,17 +842,17 @@ const BRANCHES := {
 		{"id": "spotterb", "name": "Spotter", "od": "starshell", "keystone": "flaregun",
 		 "chain": {"name": "LIGHT 'EM UP", "text": "Flare, then any AIM card: a guaranteed headshot."},
 		 "perks": [{"id": "brightflare", "name": "Bright Flare", "text": "Flares light up 2m wider."},
-			{"id": "spotcrit", "name": "Spotter", "text": "FLARED Jackals take +6 instead of +3."},
+			{"id": "spotcrit", "name": "Spotter", "text": "FLARED enemies take +6 instead of +3."},
 			{"id": "illum", "name": "Illumination", "text": "Flares also Suppress."}]},
 		{"id": "dronejockey", "name": "Drone Jockey", "od": "dronestrike", "keystone": "dronebay",
 		 "chain": {"name": "EYE IN THE SKY", "text": "Recon Drone, then Throwing Knives: the knives are free."},
 		 "perks": [{"id": "dronegun", "name": "Drone Gun", "text": "The drone also fires a 3-round burst at its target."},
-			{"id": "twindrone", "name": "Second Drone", "text": "Recon Drone makes two runs on two Jackals."},
+			{"id": "twindrone", "name": "Second Drone", "text": "Recon Drone makes two runs on two enemies."},
 			{"id": "dronemark", "name": "Laser Designator", "text": "The drone's target is FLARED."}]},
 		{"id": "saboteur", "name": "Saboteur", "od": "rigged", "keystone": "thermite",
 		 "chain": {"name": "KNIFE PARTY", "text": "Throwing Knives twice in a turn: the second pair is free."},
 		 "perks": [{"id": "loaded", "name": "Loaded Knives", "text": "Throwing Knives deal +2."},
-			{"id": "boobytrap", "name": "Booby Trap", "text": "Jackals Finch kills explode: blast 30, 8 damage."},
+			{"id": "boobytrap", "name": "Booby Trap", "text": "Enemies Finch kills explode: blast 30, 8 damage."},
 			{"id": "demoexpert", "name": "Demo Expert", "text": "Barrels and fuel tanks Finch sets off hit twice as hard."}]},
 	],
 	"kage": [
@@ -858,7 +864,7 @@ const BRANCHES := {
 		{"id": "shadow", "name": "Shadow", "od": "shadowstrike", "keystone": "shinobi",
 		 "chain": {"name": "FROM NOWHERE", "text": "Smoke Bomb, then Katana: double damage."},
 		 "perks": [{"id": "ambush", "name": "Ambush", "text": "Kage starts every mission as PREDATOR."},
-			{"id": "backstab", "name": "Backstab", "text": "Katana from behind a Jackal deals double."},
+			{"id": "backstab", "name": "Backstab", "text": "Katana from behind an enemy deals double."},
 			{"id": "smokeghost", "name": "Ghost", "text": "Smoke Bomb costs 0."}]},
 		{"id": "wallrunner", "name": "Wall Runner", "od": "wallrun", "keystone": "climbclaws",
 		 "chain": {"name": "AIR STRIKE", "text": "Wall Jump, then Katana: +1 energy."},
@@ -868,7 +874,7 @@ const BRANCHES := {
 		{"id": "iaidoka", "name": "Iaido", "od": "iaido", "keystone": "ancestral",
 		 "chain": {"name": "DRAW CUT", "text": "Katana twice in a turn: the second is free."},
 		 "perks": [{"id": "keenedge", "name": "Keen Edge", "text": "Katana deals +3."},
-			{"id": "sweepcut", "name": "Sweeping Cut", "text": "Katana hits every Jackal in reach."},
+			{"id": "sweepcut", "name": "Sweeping Cut", "text": "Katana hits every enemy in reach."},
 			{"id": "terraincut", "name": "Cut the Mountain", "text": "Katana cuts through the terrain in front of Kage."}]},
 	],
 	"volta": [
@@ -876,21 +882,21 @@ const BRANCHES := {
 		 "chain": {"name": "SLINGSHOT", "text": "Magnet Gun, then Repulsor: the Repulsor is free."},
 		 "perks": [{"id": "heavypull", "name": "Heavy Pull", "text": "Magnet Gun and Repulsor throw 50% harder."},
 			{"id": "magstorm", "name": "Mag Storm", "text": "Magnet Gun and Repulsor move every body on the line."},
-			{"id": "fieldlock", "name": "Field Lock", "text": "Jackals Volta moves are Suppressed."}]},
+			{"id": "fieldlock", "name": "Field Lock", "text": "Enemies Volta moves are Suppressed."}]},
 		{"id": "graviton", "name": "Graviton", "od": "blackhole", "keystone": "gravcore",
 		 "chain": {"name": "EVENT HORIZON", "text": "Gravity Grenade, then Magnet Gun: the Magnet Gun is free."},
 		 "perks": [{"id": "widewell", "name": "Wide Well", "text": "Gravity Grenades pull from 2m farther."},
-			{"id": "crushwell", "name": "Crush Well", "text": "Jackals in Volta's wells take 5."},
+			{"id": "crushwell", "name": "Crush Well", "text": "Enemies in Volta's wells take 5."},
 			{"id": "doublewell", "name": "Aftershock", "text": "Gravity Grenades pull twice."}]},
 		{"id": "teslab", "name": "Tesla", "od": "stormcage", "keystone": "teslacoil",
 		 "chain": {"name": "CONDUCTOR", "text": "Tesla Arc twice in a turn: the second is free."},
-		 "perks": [{"id": "arcjump", "name": "Arc Jump", "text": "Lightning jumps to two more Jackals."},
+		 "perks": [{"id": "arcjump", "name": "Arc Jump", "text": "Lightning jumps to two more enemies."},
 			{"id": "stunbolt", "name": "Stun Bolt", "text": "Lightning Stuns."},
 			{"id": "overload", "name": "Overload", "text": "Lightning deals +3."}]},
 		{"id": "kinetic", "name": "Kinetic", "od": "shockwave", "keystone": "forcefield",
 		 "chain": {"name": "NEWTON'S THIRD", "text": "Repulsor, then Magnet Gun: +1 energy."},
 		 "perks": [{"id": "strongpush", "name": "Big Push", "text": "Repulsor reaches 50% farther."},
-			{"id": "kinimpact", "name": "Kinetic Impact", "text": "Magnet Gun and Repulsor deal 6 to every Jackal they move."},
+			{"id": "kinimpact", "name": "Kinetic Impact", "text": "Magnet Gun and Repulsor deal 6 to every enemy they move."},
 			{"id": "recoilshield", "name": "Recoil Shield", "text": "Every Repulsor gives Volta 4 armor."}]},
 	],
 	"brass": [
@@ -911,19 +917,19 @@ const BRANCHES := {
 			{"id": "stockpile", "name": "Stockpile", "text": "Supply Drop draws a card for every squadmate."}]},
 		{"id": "signals", "name": "Signals", "od": "slugcall", "keystone": "radiopack",
 		 "chain": {"name": "CALL IT IN", "text": "Designator, then any AIM card: a guaranteed headshot."},
-		 "perks": [{"id": "intelrep", "name": "Intel", "text": "Every turn the Jackal nearest Brass is Marked."},
+		 "perks": [{"id": "intelrep", "name": "Intel", "text": "Every turn the enemy nearest Brass is Marked."},
 			{"id": "airsupport", "name": "Air Support", "text": "Every beacon anyone throws drops one more shell."},
-			{"id": "netcall", "name": "Net Call", "text": "When the Jackals move, every squadmate has at least 1 overwatch shot."}]},
+			{"id": "netcall", "name": "Net Call", "text": "When the enemies move, every squadmate has at least 1 overwatch shot."}]},
 	],
 	"sable": [
 		{"id": "blinker", "name": "Blinker", "od": "phaseshift", "keystone": "phaseorgan",
 		 "chain": {"name": "NOW YOU SEE ME", "text": "Blink, then any attack card: double damage on an AIM card, +1 energy otherwise."},
 		 "perks": [{"id": "doubleblink", "name": "Double Blink", "text": "Blink costs 0."},
 			{"id": "decoy", "name": "Afterimage", "text": "Blink leaves Sable PREDATOR."},
-			{"id": "blinkstrike", "name": "Blink Strike", "text": "Blink claws the Jackal Sable lands behind for 8."}]},
+			{"id": "blinkstrike", "name": "Blink Strike", "text": "Blink claws the enemy Sable lands behind for 8."}]},
 		{"id": "corroder", "name": "Corroder", "od": "acidrain", "keystone": "acidgland",
 		 "chain": {"name": "MELTDOWN", "text": "Acid Spit, then Tongue: the Tongue is free."},
-		 "perks": [{"id": "meltarmor", "name": "Melt Armor", "text": "Acid makes Jackals Toxic."},
+		 "perks": [{"id": "meltarmor", "name": "Melt Armor", "text": "Acid makes enemies Toxic."},
 			{"id": "dissolve", "name": "Dissolve", "text": "Acid Spit eats the terrain where it lands."},
 			{"id": "potent", "name": "Potent", "text": "Acid puddles are 50% wider and last a turn longer."}]},
 		{"id": "mindlinker", "name": "Mindlink", "od": "hivemind", "keystone": "psicrown",
@@ -1072,7 +1078,7 @@ const EVOLUTIONS := [
 const STOPS := {
 	"front": {"name": "STRAIGHT TO THE FRONT", "text": "No detour. The gate opens right on the next mission."},
 	"depot": {"name": "SUPPLY DEPOT", "text": "The Quartermaster: cards, gear, services and the Armory."},
-	"outpost": {"name": "ELITE OUTPOST", "text": "A short, hard fight against elite Jackals. Pays an Epic crate and a Boar part."},
+	"outpost": {"name": "ELITE OUTPOST", "text": "A short, hard fight against elite enemies. Pays an Epic crate and a Boar part."},
 	"powcamp": {"name": "POW CAMP", "text": "Free a camp: a free crate and 3 REROLL tokens, good on a level-up or at the gunsmith."},
 	"hospital": {"name": "FIELD HOSPITAL", "text": "Heal everyone to full and give back one dog tag each."},
 }
@@ -1083,7 +1089,13 @@ const EVENTS := {
 	"fireteam": {"name": "ALLIED FIRE TEAM", "text": "Two friendly riflemen are pinned down in the first stretch. Reach them and they fight beside you until the next camp."},
 	"collapse": {"name": "COLLAPSE RUN", "text": "The second stretch crumbles behind you, 6m every round. The edge is marked. Push or fall."},
 	"dealer": {"name": "ARMS DEALER", "text": "A trader holds out in a bunker at the end of the first stretch: three items, fixed prices. Walk up to trade."},
+	"pilot": {"name": "DOWNED PILOT", "text": "A pilot is pinned in a wreck in the first stretch. Reach them and keep them alive to camp for 80 scrip."},
+	"minefield": {"name": "MINEFIELD", "text": "Mines across the first stretch. Shoot or blast every one before camp for 60 scrip. Don't step on them."},
+	"radio": {"name": "ENEMY RADIO", "text": "An enemy radio set at the end of the first stretch. Open it: the alert drops to 0 and everyone gets +1 energy."},
 }
+const PILOT_PAY := 80
+const SWEEP_MINES := 5
+const SWEEP_PAY := 60
 const CRUMBLE_STEP := 120.0
 const DEALER_MUL := 0.75  # the dealer's prices against the Quartermaster's
 
@@ -1091,8 +1103,8 @@ const DEALER_MUL := 0.75  # the dealer's prices against the Quartermaster's
 const BOUNTIES := [
 	{"id": "nofall", "name": "SURE FOOTED", "text": "Nobody in the squad takes fall damage.", "pay": 30},
 	{"id": "nodown", "name": "NOBODY DOWN", "text": "No soldier goes down.", "pay": 40},
-	{"id": "sniperfirst", "name": "COUNTER-SNIPE", "text": "The first Jackal you kill is a Sniper.", "pay": 35},
-	{"id": "crush2", "name": "TIMBER", "text": "Crush 2 Jackals under falling terrain.", "pay": 35},
+	{"id": "sniperfirst", "name": "COUNTER-SNIPE", "text": "The first enemy you kill is a Sniper.", "pay": 35},
+	{"id": "crush2", "name": "TIMBER", "text": "Crush 2 enemies under falling terrain.", "pay": 35},
 	{"id": "pows", "name": "NO ONE LEFT BEHIND", "text": "Free every POW.", "pay": 30},
 	{"id": "push3", "name": "FORWARD", "text": "Push the screen forward 3 times.", "pay": 30},
 	{"id": "fast", "name": "BLITZ", "text": "Beat the level in 18 rounds or fewer.", "pay": 40},
@@ -1103,7 +1115,7 @@ const BOUNTIES := [
 const TOGGLES := [
 	{"id": "bigheads", "short": "Huge heads.", "name": "BIG HEADS", "feat": "skeet", "text": "Everyone's head is huge."},
 	{"id": "moon", "short": "Half gravity.", "name": "MOON GRAVITY", "feat": "timber", "text": "Half gravity: jumps, throws and knockback carry twice as far."},
-	{"id": "nades", "short": "Every kill drops a frag.", "name": "GRENADE RAIN", "feat": "pyro", "text": "Every Jackal drops a Frag Grenade when it dies."},
+	{"id": "nades", "short": "Every kill drops a frag.", "name": "GRENADE RAIN", "feat": "pyro", "text": "Every enemy drops a Frag Grenade when it dies."},
 	{"id": "bouncy", "short": "Bodies bounce.", "name": "BOUNCY BODIES", "feat": "pinball", "text": "Bodies bounce."},
 ]
 
@@ -1117,11 +1129,11 @@ const CAMP_HEAL := 0.25
 # Detours (run structure step 5): the mid-level camp offers 3, each a short side stretch in the
 # clearing right after camp. Each pays in a different currency, so elites are never the only good pick.
 const DETOURS := {
-	"elite": {"name": "ELITE OUTPOST", "pays": "EPIC GEAR + 6 SALVAGE", "icon": "ic_skull", "text": "Four elite Jackals, all with the same modifier, dug into the clearing. One of them carries the Rambo Bow."},
+	"elite": {"name": "ELITE OUTPOST", "pays": "EPIC GEAR + 6 SALVAGE", "icon": "ic_skull", "text": "Four elite enemies, all with the same modifier, dug into the clearing. One of them carries the Rambo Bow."},
 	"pow": {"name": "POW RESCUE", "pays": "A FREE RECRUIT OR A DOG TAG", "icon": "ic_cross", "text": "Three prisoners and two guards. Free all three in %d rounds or they are moved out."},
 	"salvage": {"name": "SALVAGE YARD", "pays": "SALVAGE FOR HQ", "icon": "ic_bolt", "text": "Walk over wrecks to strip them, %d salvage each. Scavengers drift in every round. Leave whenever you like."},
-	"cache": {"name": "SUPPLY CACHE", "pays": "SCRIP + A CARD PICK", "icon": "ic_coin", "text": "An easy fight: three Jackals sitting on a supply cache."},
-	"colors": {"name": "STEAL THE COLORS", "pays": "%d SALVAGE FOR HQ", "icon": "ic_star", "text": "Their battle flag flies at the far end of the clearing. Grab it and carry it back to the green post. The carrier is slow, can't jet, and every Jackal goes for them."},
+	"cache": {"name": "SUPPLY CACHE", "pays": "SCRIP + A CARD PICK", "icon": "ic_coin", "text": "An easy fight: three enemies sitting on a supply cache."},
+	"colors": {"name": "STEAL THE COLORS", "pays": "%d SALVAGE FOR HQ", "icon": "ic_star", "text": "Their battle flag flies at the far end of the clearing. Grab it and carry it back to the green post. The carrier is slow, can't jet, and every enemy goes for them."},
 	"tent": {"name": "DOC'S FIELD TENT", "pays": "A FREE FIELD SURGERY", "icon": "ic_heart", "text": "No fight. The Doc pitches a tent in the clearing and operates on one soldier for free. It lasts as long as they do."},
 	"signal": {"name": "STRANGE SIGNAL", "pays": "%s", "icon": "ic_radio", "text": "%s"},
 }
@@ -1186,8 +1198,8 @@ const ELITE_SALVAGE := 6     # an elite outpost or a hunt pays this much Salvage
 const INTEL := {
 	"clear": {"name": "QUIET SECTOR", "text": "No extra conditions.", "w": 3},
 	"monsoon": {"name": "MONSOON", "text": "Everything is soaked: fire does 1 damage and doesn't spread.", "w": 2, "not": ["lake", "volcano", "mine", "hive"]},
-	"fog": {"name": "FOG", "text": "Jackals see 30% less far.", "w": 2},
-	"blizzard": {"name": "BLIZZARD", "text": "Driving snow: Jackals see 30% less far.", "w": 2, "only": ["lake", "mountain"]},  # T7
+	"fog": {"name": "FOG", "text": "Enemies see 30% less far.", "w": 2},
+	"blizzard": {"name": "BLIZZARD", "text": "Driving snow: enemies see 30% less far.", "w": 2, "only": ["lake", "mountain"]},  # T7
 	"surplus": {"name": "SURPLUS", "text": "Twice the crates on the map.", "w": 2},
 	"veterans": {"name": "VETERAN JACKALS", "text": "Far more elites, and +2 Luck for this mission.", "w": 2},
 }
@@ -1202,10 +1214,10 @@ const RELAY_HOLD := 3  # O4: end this many turns on a relay to lock it; waves co
 
 # Armory unlock feats (W4), kept across runs.
 const FEATS := [
-	{"id": "timber", "name": "TIMBER!", "text": "Crush 3 Jackals in one action.", "n": 1, "item": "boarplate"},
+	{"id": "timber", "name": "TIMBER!", "text": "Crush 3 enemies in one action.", "n": 1, "item": "boarplate"},
 	{"id": "skeet", "name": "PULL!", "text": "Score 3 SKEETs.", "n": 3, "item": "skeetvest"},
 	{"id": "pinball", "name": "TILT", "text": "Score 5 PINBALLs.", "n": 5, "item": "deflector"},
-	{"id": "pyro", "name": "SMOKEY", "text": "Kill 3 Jackals with fire.", "n": 3, "item": "zippo"},
+	{"id": "pyro", "name": "SMOKEY", "text": "Kill 3 enemies with fire.", "n": 3, "item": "zippo"},
 	{"id": "medals", "name": "DECORATED", "text": "Earn all 4 medals in one mission.", "n": 1, "item": "medalcase"},
 	{"id": "winrun", "name": "THE ROAD EAST", "text": "Win a campaign.", "n": 1, "item": "antimat"},
 ]
@@ -1213,9 +1225,9 @@ const FEATS := [
 # Threat levels (W5): unlocked by winning; each adds to the ones below it.
 const THREATS := [
 	{"name": "JUMPY", "text": "Alert climbs after 1 stalled round instead of 2."},
-	{"name": "ELITE CORPS", "text": "+15% elite Jackals."},
+	{"name": "ELITE CORPS", "text": "+15% elite enemies."},
 	{"name": "SHORT SUPPLY", "text": "-1 card in hand."},
-	{"name": "HARDENED", "text": "Jackals have +20% HP."},
+	{"name": "HARDENED", "text": "Enemies have +20% HP."},
 	{"name": "BOAR MK II", "text": "The Iron Boar has +40% HP and armor."},
 ]
 
@@ -1237,7 +1249,7 @@ const STAT_BOOSTS := [
 	{"id": "move", "name": "Fleet Footed", "text": "+1.2m movement every turn."},
 	{"id": "dodge", "name": "Slippery", "text": "+6 dodge. Enemy shots drift wider."},
 	{"id": "hand", "name": "Quick Draw", "text": "+1 card in hand each turn."},
-	{"id": "upgrade", "name": "Field Mod", "text": "Upgrade a random card in this deck."},
+	{"id": "upgrade", "name": "Field Mod", "text": "Pick a card in this deck to upgrade."},
 	{"id": "energy", "name": "Second Breath", "text": "+1 energy on the first round of every mission."},
 ]
 
@@ -1264,7 +1276,8 @@ const GEAR := [
 ]
 
 const XP_LEVELS := [0, 14, 34, 60, 92, 130, 175, 230]
-const TRIM_LEVEL := 9      # level-ups from here on also offer TRIM A CARD (M9)
+const TRIM_LEVEL := 5      # level-ups from here on also offer TRIM A CARD (M9; from 5 since P4)
+const DECK_SWAP := 30     # P4: past this many cards a level-up offers no new card, a second ability or stat instead
 const XP_STEP := 60       # XP per level past the table...
 const XP_STEP_GROW := 15  # ...plus this much more for each level after that (M8)
 
@@ -1346,7 +1359,8 @@ const ETYPES := {
 		"hp": 150, "heavy": true, "dmg": [2, 3], "shots": 2, "range": 700, "w": 230, "h": 200, "score": 4000, "enter": [380, 0],
 		"wreck": [[-0.5, 0.5, 0.0, 0.45], [-0.25, 0.3, 0.45, 0.8]],
 		"note": "Mobile fortress. It crawls a step toward you every turn and its roof guns fire on anyone in the open. Every other turn the lights over its hangar go red and the door lowers; next turn it drops and a wave rolls out. Blasts while the hangar is open do double damage. Once it's on your side of the arena its treads chew up the ground."},
-	"varga_suit": {"name": "COL. VARGA", "boss": true, "sub": "THE COLONEL COMES FOR YOU HIMSELF", "phase2": "NO MORE GAMES: TWO SHOTS A TURN", "hp_k": 0.75,
+	# P3: the suit has 15% less HP than before (hp_k 0.75 > 0.64): the boss bot won 1 fight in 8 against it
+	"varga_suit": {"name": "COL. VARGA", "boss": true, "sub": "THE COLONEL COMES FOR YOU HIMSELF", "phase2": "NO MORE GAMES: TWO SHOTS A TURN", "hp_k": 0.64,
 		"hp": 150, "heavy": true, "dmg": [3, 4], "shots": 2, "range": 640, "jet": 300, "w": 34, "h": 70, "score": 4000, "enter": [0, -300],
 		"wreck": [[-0.5, 0.5, 0.0, 0.5]],
 		"note": "Colonel Varga in a jump-jet battle suit. Small, fast and smart: he jets between ledges and sidesteps the first hit of each of your turns. Every other turn he rockets off the top of the screen and his shadow settles over a soldier; next turn he slams down there."},
@@ -1364,6 +1378,47 @@ const BARKS := {
 	"kill": ["Scratch one.", "Next!", "Stay down.", "Timber!"],
 	"lvl": ["Getting the hang of this.", "Feeling sharp!", "Oh yeah!", "Lock and load!"],
 }
+# R1: every class has its own voice: six lines each for a kill, an Overdrive and a level-up.
+# A class not listed here (a defector, an engineer, Varga) uses its base class or BARKS.
+const CLASS_BARKS := {
+	"moss": {"kill": ["One shot.", "Target down.", "Clean.", "Wind was right.", "Next on the list.", "That's range."],
+		"od": ["Steady now. Steady.", "I see all of you.", "Breathe in. Breathe out.", "Scope's on you.", "You missed. I won't.", "My turn to look."],
+		"lvl": ["Tighter groups.", "Seeing further now.", "Dialed in.", "Scope's zeroed.", "Getting the feel of it.", "One more click on the scope."]},
+	"hex": {"kill": ["Doctor's orders.", "No cure for that.", "Prognosis: down.", "Triage done.", "Flatline.", "That's terminal."],
+		"od": ["Now I'm the one hurting people.", "First, do some harm.", "Nobody touches my patients!", "Gloves are off.", "Wrong medic to shoot.", "That was my good arm."],
+		"lvl": ["Steadier hands.", "Learned that one in the field.", "Bandages up!", "Better bedside manner.", "New trick for the kit.", "Patching faster now."]},
+	"vee": {"kill": ["Boom.", "Kaboom!", "Love that sound.", "Pieces everywhere!", "Fire in the hole. After.", "Should've run."],
+		"od": ["Now we're cooking!", "Everything is fuel!", "Light it up!", "Bigger! BIGGER!", "Who wants a fuse?", "Feel the heat?"],
+		"lvl": ["More powder!", "Bigger booms coming.", "Learned a new knot.", "Shorter fuses, happier Vee.", "I smell progress.", "Kaboom, but smarter."]},
+	"rook": {"kill": ["Down you go.", "Sit.", "Too easy.", "Stay down.", "Hit harder next time.", "Next!"],
+		"od": ["That tickled. My turn.", "Now I am ANGRY.", "Bring it!", "You done? Good.", "My shield's warm now.", "Get behind me."],
+		"lvl": ["Stronger!", "Feeling solid.", "Bring the big ones.", "Harder to knock down.", "Iron in the blood.", "Ready for more."]},
+	"bolt": {"kill": ["Dismantled.", "Taken apart.", "Structural failure.", "Bolted down.", "Out of spec.", "Built to break."],
+		"od": ["Time to build something mean.", "Hand me the big wrench.", "Engineering solution!", "Reinforced!", "I'll weld you shut.", "Measure twice, shoot once."],
+		"lvl": ["Blueprints updated.", "Better torque.", "Upgraded!", "New schematic.", "Tighter tolerances.", "That'll hold."]},
+	"track": {"kill": ["Good boy, Rex!", "Fetch that.", "Bagged one.", "Tracked and down.", "Heel!", "Rex says hi."],
+		"od": ["Rex, sic 'em!", "Pack's angry now.", "Loose the dogs!", "We hunt together.", "You hurt my dog?", "Rex, with me!"],
+		"lvl": ["Rex learned a trick.", "Sharper nose.", "Better hunters, both of us.", "Treats all round.", "Good dog. Good handler.", "On the scent."]},
+	"gears": {"kill": ["Road kill.", "Flattened.", "Over and out.", "Beep beep.", "Scrap metal.", "Should've moved."],
+		"od": ["Full throttle!", "Pedal down!", "Engine's hot!", "Let's ride!", "Gears are turning!", "Redline!"],
+		"lvl": ["Tuned up.", "New parts!", "Better mileage.", "Oil change done.", "Smooth shifting.", "Running hot."]},
+	"finch": {"kill": ["Too slow!", "Didn't see me.", "Gone.", "Quick and quiet.", "Missed me!", "Bye now."],
+		"od": ["Catch me if you can!", "Now I'm fast AND mad.", "Watch this!", "Here, there, everywhere!", "Light feet, heavy hits.", "Run, run, run!"],
+		"lvl": ["Faster!", "Lighter on my feet.", "Saw that coming.", "One step ahead.", "Quicker every day.", "Nimble!"]},
+	"kage": {"kill": ["Silent.", "One cut.", "From the shadows.", "Honor satisfied.", "Never saw the blade.", "Rest."],
+		"od": ["The blade is drawn.", "No more hiding.", "Now you see me.", "Steel answers.", "My turn to hunt.", "Face me."],
+		"lvl": ["The blade grows sharp.", "Discipline.", "Another form learned.", "Patience pays.", "Quieter still.", "The path continues."]},
+	"volta": {"kill": ["Gravity wins.", "Physics, darling.", "Down is a direction.", "Mass times velocity.", "Theory confirmed.", "Elementary."],
+		"od": ["Let's bend some rules!", "Gravity's off!", "Field's at full power!", "Equations be damned!", "Up you go!", "Feel the pull?"],
+		"lvl": ["New data!", "Hypothesis refined.", "Fascinating.", "Recalibrating.", "Published!", "More voltage."]},
+	"brass": {"kill": ["Target neutralized.", "Mark that one.", "As ordered.", "Report: one less.", "Objective met.", "Carry on."],
+		"od": ["All units, fire!", "On my mark!", "Company, advance!", "Bring the rain!", "That's an order!", "Fire for effect!"],
+		"lvl": ["Promotion material.", "Sharper orders.", "Command suits me.", "Noted in the log.", "Field-tested.", "Leading from the front."]},
+	"sable": {"kill": ["Hssss. Down.", "Tasty.", "Your kind breaks easily.", "Feed.", "Prey.", "The hive sends its regards."],
+		"od": ["The splice wakes!", "Let it out!", "My blood boils!", "Hiss!", "I am the hive now.", "Run, little thing."],
+		"lvl": ["Growing.", "The splice adapts.", "Shedding old skin.", "Stronger blood.", "Evolving.", "Hiss. Better."]},
+}
+const KILL_BARK := 0.34   # R1: odds a kill gets a bark
 const SCREAMS := ["AAAGH!", "NOOO!", "URK!", "GYAAH!"]
 
 # ---------------------------------------------------------------- level segments
@@ -1659,6 +1714,14 @@ const SEGMENTS := {
 	"arena": {"w": 1200, "sandbags": [120, 360], "pits": [], "flat": true,
 		"structs": [{"t": "tower", "x": 580, "h": 96}, {"t": "tower", "x": 760, "h": 110}, {"t": "boulder", "col": 850, "colH": 236, "bx": 960, "rope": 18, "r": 32}],
 		"spawns": [["grunt", 580, {"hold": 1}], ["grunt", 760, {"hold": 1}], ["boss", 960]]},
+	# R4: the rail yard finale's boss arena: a steel gantry, a signal tower and a loaded crane
+	"railyard": {"w": 1200, "sandbags": [120, 360], "pits": [], "flat": true,
+		"structs": [{"t": "catwalk", "x0": 440, "x1": 640, "dy": 96}, {"t": "tower", "x": 760, "h": 100}, {"t": "crane", "x": 1080, "h": 230, "jib": 880, "hook": 960, "rope": 30, "cw": 72, "ch": 34}],
+		"spawns": [["grunt", 520, {"hold": 1, "up": 100}], ["nade", 760, {"hold": 1}], ["mine", 690], ["mine", 860], ["boss", 960]]},
+	# R4: the palace finale's throne court: two towers and the great bell hanging over the boss
+	"throne": {"w": 1200, "sandbags": [120, 360], "pits": [], "flat": true,
+		"structs": [{"t": "tower", "x": 560, "h": 110}, {"t": "ledge", "x": 700, "w": 96, "dy": 100, "post": 780}, {"t": "boulder", "col": 850, "colH": 236, "bx": 960, "rope": 18, "r": 32}],
+		"spawns": [["grunt", 560, {"hold": 1}], ["nade", 740, {"hold": 1, "up": 120}], ["shield", 640], ["boss", 960]]},
 	# the harbor's boss arena: the flagship BOAR parks under a loaded crane
 	"pier": {"w": 1200, "sandbags": [120, 360], "pits": [], "flat": true,
 		"structs": [{"t": "tower", "x": 560, "h": 96}, {"t": "ledge", "x": 700, "w": 96, "dy": 100, "post": 780}, {"t": "crane", "x": 1080, "h": 230, "jib": 880, "hook": 960, "rope": 30, "cw": 72, "ch": 34}],
@@ -1692,7 +1755,7 @@ const BIOMES := {
 		"rules": {"sway": 0.6, "sight": 1.2, "amp": 0.4, "wind": 1.5},
 		"look": {"tint": Color(1.08, 0.98, 0.82), "grass": Color("c8a85a"), "sky": Color(1.0, 0.92, 0.78)},
 		"segments": ["trenches", "towers", "boulder", "gully", "overhang", "fenceline", "m2nest", "dunes", "oasis", "sphinx"],
-		"text": "Flat sand and clear air. Your aimed shots sway 40% less, but Jackals see 20% farther."},
+		"text": "Flat sand and clear air. Your aimed shots sway 40% less, but enemies see 20% farther."},
 	"fortress": {"name": "FORTRESS TOWN", "theme": "dusk", "favor": "arc", "rough": "long",
 		"rules": {"sway": 1.3, "fuel": 2, "wires": 1},
 		"look": {"tint": Color(0.9, 0.9, 0.94), "grass": Color("7a8a5a"), "sky": Color(0.86, 0.86, 0.92)},
@@ -1702,7 +1765,7 @@ const BIOMES := {
 		"rules": {"sway": 1.4, "sight": 0.7, "mines": 3, "firm_lz": 1200.0},
 		"look": {},
 		"segments": ["ridge", "overhang", "gully", "boulder", "swamp", "temple", "canopy", "towers"],
-		"text": "Thick cover and buried mines. Jackals see 30% less far. Aimed shots sway 40% more."},
+		"text": "Thick cover and buried mines. Enemies see 30% less far. Aimed shots sway 40% more."},
 	"delta": {"name": "FLOODED DELTA", "theme": "jungle", "favor": "close", "rough": "arc",
 		"rules": {"wet": true, "wind": 0.3, "mines": 2, "tarps": 2, "firm_lz": 1200.0},
 		"look": {"tint": Color(0.86, 0.98, 1.04), "grass": Color("3a9a6a"), "sky": Color(0.84, 0.94, 1.0)},
@@ -1712,7 +1775,7 @@ const BIOMES := {
 		"rules": {"fuel": 5, "sight": 1.1, "wires": 2},
 		"look": {"tint": Color(1.06, 0.9, 0.8), "grass": Color("8a7a3a"), "sky": Color(1.0, 0.8, 0.66)},
 		"segments": ["bunker", "mortar", "warehouse", "towers", "catwalks", "tankfarm", "pipeline", "m2nest"],
-		"text": "Fuel drums everywhere. Light them up, and don't stand next to one. Jackals see 10% farther. Live wires hum on the ground: shoot the junction box to cut one."},
+		"text": "Fuel drums everywhere. Light them up, and don't stand next to one. Enemies see 10% farther. Live wires hum on the ground: shoot the junction box to cut one."},
 	"mountain": {"name": "MOUNTAIN PASS", "theme": "dusk", "favor": "long", "rough": "arc",
 		"rules": {"amp": 2.0, "wind": 2.0, "sway": 0.8, "grav": 0.75, "ice": 2},
 		"look": {"tint": Color(0.92, 0.96, 1.06), "grass": Color("6a9a5a"), "sky": Color(0.84, 0.9, 1.04)},
@@ -1722,18 +1785,18 @@ const BIOMES := {
 		"rules": {"sight": 0.8, "wind": 1.6, "tarps": 1, "firm_lz": 1200.0},
 		"look": {},
 		"segments": ["docks", "warehouse", "gauntlet", "mortar", "catwalks", "m2nest", "seawall", "drydock"],
-		"text": "Piers in the dark and a sea wind. Jackals see 20% less far. Wind is 60% stronger. A rubber tarp bounces soldiers and grenades."},
+		"text": "Piers in the dark and a sea wind. Enemies see 20% less far. Wind is 60% stronger. A rubber tarp bounces soldiers and grenades."},
 	"palace": {"name": "NINJA PALACE", "theme": "night", "favor": "close", "rough": "long",
 		"rules": {"sway": 1.6, "sight": 0.6, "elite": 0.2},
 		"look": {"tint": Color(0.86, 0.62, 0.7), "grass": Color("5a4a6a"), "sky": Color(1.0, 0.7, 0.8)},
 		"segments": ["fort", "overhang", "gauntlet", "warehouse", "courtyard", "pagoda", "temple", "towers"],
-		"text": "Paper walls and shadows. Jackals see 40% less far, but more of them are elite. Aimed shots sway 60% more."},
+		"text": "Paper walls and shadows. Enemies see 40% less far, but more of them are elite. Aimed shots sway 60% more."},
 	# D4: the lake's sway is calm, so it was never rough on long guns; the ice slides brawlers past
 	"lake": {"name": "FROZEN LAKE", "theme": "night", "favor": "arc", "rough": "close", "why": "SLICK ICE",
 		"rules": {"lake": true, "ice": 3, "wind": 1.3, "sway": 0.9, "firm_lz": 1200.0},
 		"look": {"tint": Color(0.94, 1.0, 1.12), "grass": Color("dfeef6"), "sky": Color(0.86, 0.94, 1.08), "water": [Color("0c2a40"), Color("6fb6d6")]},
 		"segments": ["lake", "floes", "ridge", "trenches", "towers", "fenceline", "icefall", "lodge"],
-		"text": "Lake ice over black water. A heavy Jackal or a vehicle that walks onto it breaks through, and any blast punches a hole in it. Sheets of ice on the shore too."},
+		"text": "Lake ice over black water. A heavy enemy or a vehicle that walks onto it breaks through, and any blast punches a hole in it. Sheets of ice on the shore too."},
 	"train": {"name": "ARMORED TRAIN", "theme": "dusk", "favor": "close", "rough": "long",
 		"rules": {"train": true, "tunnel": 3, "amp": 0.0, "wind": 2.0},
 		"look": {"tint": Color(1.02, 0.96, 0.9), "grass": Color("8a7a5a"), "sky": Color(1.0, 0.86, 0.74), "water": [Color("2e2824"), Color("6a5a48")]},
@@ -1743,17 +1806,17 @@ const BIOMES := {
 		"rules": {"sight": 1.2, "sway": 0.8, "amp": 0.3, "wind": 1.2, "firm_lz": 1200.0},
 		"look": {"tint": Color(0.94, 0.92, 0.9), "grass": Color("8a8a7a"), "sky": Color(0.9, 0.86, 0.84)},
 		"segments": ["ruins", "highrise", "plaza", "fort", "warehouse", "towers", "overpass", "rubble"],
-		"text": "Gutted high-rises four and five floors tall, and a crane. The most vertical fights in the war: blow a floor out and everyone on it drops. Aimed shots sway 20% less, but Jackals see 20% farther."},
+		"text": "Gutted high-rises four and five floors tall, and a crane. The most vertical fights in the war: blow a floor out and everyone on it drops. Aimed shots sway 20% less, but enemies see 20% farther."},
 	"mine": {"name": "DEEP MINE", "theme": "night", "favor": "arc", "rough": "long",
 		"rules": {"ceiling": true, "wind": 0.0, "sight": 0.8, "fuel": 1},
 		"look": {"tint": Color(1.04, 0.9, 0.76), "grass": Color("6a5a48"), "sky": Color(0.36, 0.3, 0.28)},
 		"segments": ["shaft", "tunnels", "drift", "bunker", "cavern", "crossing", "gully"],
-		"text": "Underground under a rock ceiling, with no wind. Slabs of rock hang on single wooden beams: shoot the beam and the slab comes down on whoever is under it. Hit a mine cart and it rolls away from you along the floor, running over the first Jackal in its path."},
+		"text": "Underground under a rock ceiling, with no wind. Slabs of rock hang on single wooden beams: shoot the beam and the slab comes down on whoever is under it. Hit a mine cart and it rolls away from you along the floor, running over the first enemy in its path."},
 	"volcano": {"name": "VOLCANO", "theme": "dusk", "favor": "long", "rough": "close",
 		"rules": {"lava": 10.0, "amp": 1.5, "fuel": 2, "wind": 0.6, "bedrock_floor": true},
 		"look": {"tint": Color(1.1, 0.88, 0.8), "grass": Color("4a3a36"), "sky": Color(1.0, 0.7, 0.56), "water": [Color("8a1a08"), Color("ff7a1e")]},
 		"segments": ["caldera", "flows", "ridge", "boulder", "trenches", "vents", "obsidian", "pass"],
-		"text": "Lava sits low. Hold one screen for 3 rounds and it starts rising one marked step a round. Move the screen forward or make camp and it drains. Lava burns up anyone it reaches, Jackal or soldier, and eats wood."},
+		"text": "Lava sits low. Hold one screen for 3 rounds and it starts rising one marked step a round. Move the screen forward or make camp and it drains. Lava burns up anyone it reaches, enemy or soldier, and eats wood."},
 	"hive": {"name": "VHARR HIVE", "theme": "night", "favor": "arc", "rough": "long",
 		"rules": {"aliens": true, "regrow": 60, "sight": 0.8, "amp": 1.2},
 		"look": {"tint": Color(0.96, 0.8, 1.06), "grass": Color("8a4aa0"), "sky": Color(0.8, 0.6, 0.9), "water": [Color("1e1430"), Color("7a4a9a")]},
@@ -1816,6 +1879,8 @@ const BIGSHELL_DMG := 18
 const BELLYRAY_DMG := 16
 const BOSS_CINE := 230  # X1: frames the entrance's name card stays up (any key skips)
 # X4: parts you can shoot off a boss. down/lose are the banner when it goes.
+const L1_EPIC_CHANCE := 0.33  # R3: after the first won run, odds level 1 ends at an epic boss instead of the Boar
+const L1_EPICS := ["stormcrow", "railgun"]
 const BOSS_POOLS := {"desert": ["stormcrow", "rocketship"], "city": ["stormcrow", "railgun", "ironjaw"], "fortress": ["railgun", "stormcrow", "ironjaw", "bastion", "varga_suit"], "mountain": ["railgun", "serpent"], "refinery": ["railgun", "ironjaw", "bastion"], "palace": ["stormcrow", "gravemother", "serpent", "varga_suit"], "jungle": ["gravemother", "rocketship"], "lake": ["gravemother", "serpent"]}
 const NEW_BOSS_CHANCE := 0.75   # from level 2, how often a biome with a pool gets one of its new bosses over a Boar
 const BOMB_STRIP := [70.0, 45.0]  # B1: the bombing strip is 70 px plus 45 per engine still turning
@@ -1900,7 +1965,7 @@ const RARES := {
 	"merc": {"name": "MERCENARY ACE", "text": "A hired gun is pinned down in the second stretch. Reach him and he fights for you for the rest of the level."},
 	"wreck": {"name": "CRASHED SCOUT SHIP", "text": "A Vharr scout ship came down in the second stretch. Walk onto the wreck to strip it: %d salvage."},
 	"market": {"name": "BLACK MARKET", "text": "A smuggler in the second stretch sells a Legendary and two Epics at the dealer's prices."},
-	"ace": {"name": "JACKAL ACE", "text": "A veteran Jackal hunts the second stretch: twice the HP and an elite trait. Kill him for %d scrip and an Epic."},
+	"ace": {"name": "JACKAL ACE", "text": "A veteran enemy hunts the second stretch: twice the HP and an elite trait. Kill it for %d scrip and an Epic."},
 }
 const RARE_CHANCE := 0.2
 const RARE_WRECK_SALVAGE := 24   # S1: was 15 Salvage + 3 Bio-parts
@@ -1927,7 +1992,7 @@ const ROADS := {
 	"supply": {"name": "SUPPLY ROAD", "text": "Three extra supply crates along the way."},
 	"prison": {"name": "PRISON ROAD", "text": "An extra prisoner to free."},
 	"scrap": {"name": "SCRAP ROAD", "text": "Two wrecks to strip: %d salvage each."},
-	"quiet": {"name": "BACK ROAD", "text": "A quiet way round: two fewer Jackals."},
+	"quiet": {"name": "BACK ROAD", "text": "A quiet way round: two fewer enemies."},
 }
 
 const ENCOUNTERS := ["swarm", "nest", "droppods", "hunt", "outbreak", "gate"]
@@ -1957,6 +2022,12 @@ const LEVELS := [
 # After the third level: one fixed fight against the Jackal flagship.
 const FINALE := {"name": "IRON HARBOR", "theme": "night", "segments": ["start", "docks", "pier"], "finale": true,
 	"boss_hp": 260, "plate": 70, "hp_mul": 1.4, "brief": "The last gate opens on the harbor. The Jackal flagship BOAR is loading out. Sink it and the war is over. The squad goes in fully patched up."}
+# R4: a quick run's finale is one of three, picked by the run's seed. The campaign keeps the harbor.
+const FINALES := [FINALE,
+	{"name": "RAIL YARD", "theme": "dusk", "segments": ["start", "fenceline", "railyard"], "finale": true,
+	"boss_hp": 260, "plate": 70, "hp_mul": 1.4, "brief": "The flagship BOAR is loading onto the last armored train out of the rail yard. Stop it under the gantry and the war is over. The squad goes in fully patched up."},
+	{"name": "THE PALACE", "theme": "night", "segments": ["start", "courtyard", "throne"], "finale": true,
+	"boss_hp": 260, "plate": 70, "hp_mul": 1.4, "brief": "The Jackal high command holds the old palace, and the flagship BOAR guards the throne court. Break it and the war is over. The squad goes in fully patched up."}]
 
 # ---------------------------------------------------------------- campaign mode (K3)
 # The campaign is five acts. Each act is one front map: a landing zone you start on, six sectors
@@ -1978,7 +2049,7 @@ const SECTOR_PERKS := {
 }
 # C7: a campaign-only class. Deserters come over as Jackal Defectors on the Vanguard's kit.
 const DEFECTOR_CLASS := {"base": "rook", "cls": "Jackal Defector", "deck_add": ["haymaker"],
-	"text": "Turncoat: a kill within arm's reach steals the Jackal's gun as a one-shot card, once a turn."}
+	"text": "Turncoat: a kill within arm's reach steals the enemy's gun as a one-shot card, once a turn."}
 const DESERTER_CHANCE := 0.5
 const ENGINEER_CLASS := {"base": "hex", "cls": "Gate Engineer", "deck_add": ["blink", "domeup"],
 	"trait": {"id": "engineer", "name": "Gate Tech", "text": "Starts every op under a Vharr dome. Carries a Blink and a Dome Projector."}}
@@ -1998,7 +2069,7 @@ const TECH_SALVAGE := 10   # S1: was 2 Bio-parts + 4 Salvage
 const BONUS_OPS := {
 	"convoy": {"name": "SUPPLY CONVOY", "job": "escort", "pay": "epic", "text": "A friendly convoy is passing through. Get it across for Epic gear."},
 	"scout": {"name": "DOWNED VHARR SCOUT", "job": "hunt", "pay": "epic", "text": "A Vharr scout ship came down. Its pilot carries Epic gear."},
-	"yard": {"name": "SALVAGE YARD", "job": "demolish", "pay": "salvage", "text": "A Jackal scrapyard full of parts. Blow its three dumps open for %d Salvage."},
+	"yard": {"name": "SALVAGE YARD", "job": "demolish", "pay": "salvage", "text": "An enemy scrapyard full of parts. Blow its three dumps open for %d Salvage."},
 	"column": {"name": "DEFECTOR COLUMN", "job": "escort", "pay": "defector", "text": "Jackals who want out are coming over in a truck. Get it across and one joins the company."},
 	"crash": {"name": "VHARR CRASH SITE", "job": "hold", "pay": "crash", "text": "A Vharr ship went down. Hold the wreck: every alien killed here counts double at the Alien Lab."},
 }
@@ -2160,7 +2231,7 @@ const LESSONS := [
 	 "note": "Each soldier has their own hand and 3 energy. Behind the sandbags is safer. Anyone down and the fight starts over."},
 	# L1: the push zone, the alert bar and the bounty board drive every op, so boot camp shows them once
 	{"key": "push", "legs": true, "bar": true, "title": "PUSH ZONE", "seg": "l_push", "hand": [], "energy": 3, "move": 900, "goal": "push", "alert": 3,
-	 "radio": ["One more before your first op. See ALERT up top? It climbs every round your squad sits on one screen. More alert, more Jackals.", "Walk past the dashed PUSH ZONE line on the right. The whole line moves up, alert drops and you get 1 energy."],
+	 "radio": ["One more before your first op. See ALERT up top? It climbs every round your squad sits on one screen. More alert, more enemies.", "Walk past the dashed PUSH ZONE line on the right. The whole line moves up, alert drops and you get 1 energy."],
 	 "guide": [["Walk right, past the dashed PUSH ZONE line.", ["pt", 730, 0], "goal"]],
 	 "note": "In an op the push zone locks red while enemies are left behind it. The bounty board in the top right lists bonus pay for each op."},
 ]
@@ -2213,8 +2284,8 @@ const JOBS := {
 	"rescue": {"name": "RESCUE", "goal": "FREE 3 PRISONERS", "text": "Three of ours are held across the sector. Walk up to each one to cut them loose."},
 	"demolish": {"name": "DEMOLISH", "goal": "DESTROY 3 TARGETS", "text": "Blow up three supply dumps. Blasts do double damage to them."},
 	"hold": {"name": "HOLD", "goal": "HOLD THE FAR END", "text": "Reach the far end, then survive %d enemy phases while they come from both sides."},
-	"escort": {"name": "ESCORT", "goal": "GET THE TRUCK THROUGH", "text": "A supply truck rolls forward each enemy phase, but stops while Jackals are close ahead. Keep it alive."},
-	"hunt": {"name": "HUNT", "goal": "KILL THE TARGET", "text": "A named Jackal officer is somewhere in the sector. Kill them and take what they carry."},
+	"escort": {"name": "ESCORT", "goal": "GET THE TRUCK THROUGH", "text": "A supply truck rolls forward each enemy phase, but stops while enemies are close ahead. Keep it alive."},
+	"hunt": {"name": "HUNT", "goal": "KILL THE TARGET", "text": "A named enemy officer is somewhere in the sector. Kill them and take what they carry."},
 }
 # W3: a hunt's named officer who survives the op gets away and comes back on the next op, tougher
 # each time, with a new trick. Killing one who came back drops a Legendary named after them.
@@ -2779,11 +2850,11 @@ const KEYWORDS := [
 	{"k": "crit", "name": "CRIT", "re": "crits?|headshots?|head hits?", "text": "1.5x damage. Bullets to the head always crit, and so does the next hit on a Marked target."},
 	{"k": "flared", "name": "FLARED", "re": "flared", "text": "Lit up: takes +3 damage from every hit for 2 turns."},
 	{"k": "stun", "name": "STUNNED", "re": "stuns?|stunned", "text": "Skips its next turn. Bosses shrug it off."},
-	{"k": "predator", "name": "PREDATOR", "re": "predator|untargetable|invisible", "text": "The Jackals can't see or target this soldier until they attack."},
+	{"k": "predator", "name": "PREDATOR", "re": "predator|untargetable|invisible", "text": "The enemies can't see or target this soldier until they attack."},
 	{"k": "burn", "name": "BURNING", "re": "burns?|burning|on fire", "text": "3 damage each turn (1 in rain or water). Spreads to others standing on wood and sets off gas clouds."},
 	{"k": "toxic", "name": "TOXIC", "re": "toxic|gas|poison(ed)?", "text": "2 damage each turn that goes straight past armor. Fire or a blast inside a gas cloud blows it up."},
-	{"k": "smoke", "name": "SMOKE", "re": "smoke", "text": "A cloud the Jackals can't see through, so they can't aim at anyone inside or behind it."},
-	{"k": "overwatch", "name": "OVERWATCH", "re": "overwatch", "text": "Holds fire through the Jackals' turn and shoots the first enemies that move into view."},
+	{"k": "smoke", "name": "SMOKE", "re": "smoke", "text": "A cloud the enemies can't see through, so they can't aim at anyone inside or behind it."},
+	{"k": "overwatch", "name": "OVERWATCH", "re": "overwatch", "text": "Holds fire through the enemies' turn and shoots the first enemies that move into view."},
 	{"k": "armor", "name": "ARMOR", "re": "armou?r", "text": "Soaks damage before HP does. Resets at the start of each of your turns."},
 	{"k": "blast", "name": "BLAST", "re": "blasts?|explodes?|explosive|radius", "text": "Hurts everything in the circle, knocks it away and blows a hole in the terrain."},
 	{"k": "bounce", "name": "BOUNCE / RICOCHET", "re": "ricochets?|bounces?|bounce \\d+", "text": "Bullets ricochet off stone, concrete and steel (the aim laser shows each bounce; wood and dirt soak them). Grenades and bombs bounce off any ground until the fuse runs out."},
@@ -2798,7 +2869,7 @@ const KEYWORDS := [
 	{"k": "jet", "name": "JET FUEL", "re": "jet fuel|jets", "text": "Fuel for flying with Jet Boots. Hold the jet button to fly; heavy weapons burn it faster."},
 	{"k": "sway", "name": "SWAY", "re": "sways?", "text": "How much the aim laser drifts. Hold Shift to freeze it, which ends your walking."},
 	{"k": "laser", "name": "AIM LASER", "re": "laser step|laser length", "text": "The red line that shows where your bullet goes. Steps show more of its ricochets; length lets it reach further."},
-	{"k": "dodge", "name": "DODGE", "re": "dodge", "text": "Makes Jackal shots at this soldier more likely to miss."},
+	{"k": "dodge", "name": "DODGE", "re": "dodge", "text": "Makes enemy shots at this soldier more likely to miss."},
 	{"k": "luck", "name": "LUCK", "re": "luck", "text": "Pushes every rarity roll up: better cards, gear and crate loot."},
 	{"k": "trigger", "name": "ON ... TRIGGER", "re": "on (kill|headshot|push):", "text": "Happens every time this soldier gets a kill, lands a headshot, or pushes the line forward."},
 	{"k": "belt", "name": "BELT", "re": "belt slots?", "text": "3 shared squad slots for consumables like Medkits. Click one bottom right in a mission to use it on the selected soldier: no card or energy needed."},

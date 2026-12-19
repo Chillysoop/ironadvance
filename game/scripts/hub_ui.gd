@@ -118,7 +118,7 @@ class SquadBar extends Control:
 				Art.text(self, al, ap + Vector2(aw / 2, 10), 8, INK, HORIZONTAL_ALIGNMENT_CENTER, 0)
 				# D10: what the badge means and where to act on it
 				var why: Array = {
-					"FUSE": ["FUSE READY", "%s has 3 copies of a card at one rarity. Fuse them into one copy a rarity higher at the WORKSHOP, or from the Dossier's FUSE tab." % s.def.name],
+					"MERGE": ["MERGE READY", "%s has 3 copies of a card at one rarity. Merge them into one copy a rarity higher at the WORKSHOP, or from the Dossier's MERGE tab." % s.def.name],
 					"EVOLVE": ["EVOLVE READY", "One of %s's cards can evolve into its upgraded form. Do it at the WORKSHOP." % s.def.name],
 					"HURT": ["HURT", "%s is below full HP. Patch them up at DOC'S LAB." % s.def.name],
 				}.get(al, [])

@@ -1366,9 +1366,9 @@ func mpicks() -> void:
 	u.s.lvl = 8
 	u.s.xp = Run.xp_at(7)
 	var deck0: int = u.s.deck.size()
-	check(not b.level_opts(u, 8).any(func(o): return o.get("id", "") == "trim"), "M9: level 8 has no trim offer")
-	var o9: Array = b.level_opts(u, 9)
-	check(o9.size() == 4 and o9[-1].get("id", "") == "trim", "M9: level 9 adds TRIM A CARD as a fourth option (%d)" % o9.size())
+	check(not b.level_opts(u, Data.TRIM_LEVEL - 1).any(func(o): return o.get("id", "") == "trim"), "M9: below TRIM_LEVEL there is no trim offer")
+	var o9: Array = b.level_opts(u, Data.TRIM_LEVEL)
+	check(o9.size() == 4 and o9[-1].get("id", "") == "trim", "M9: TRIM_LEVEL adds TRIM A CARD as a fourth option (%d)" % o9.size())
 	b.autopick = 0
 	check(await b.trim_card(u) and u.s.deck.size() == deck0 - 1, "M9: trimming takes one card out of the deck (%d > %d)" % [deck0, u.s.deck.size()])
 	b.autopick = -1

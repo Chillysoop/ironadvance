@@ -78,7 +78,7 @@ func services() -> Array:
 			"%d cards can be polished." % np, "No card can go higher." if np == 0 else Services.short(pp), np > 0 and Run.scrip >= pp],
 		["gunsmith", "GUNSMITH", mp, "Bolt a mod onto a card: pierce, more pellets, a cheaper cost. Each card holds %d." % Data.MAX_MODS,
 			"%d cards have room for a mod." % nm, "Every card is fully modded." if nm == 0 else Services.short(mp), nm > 0 and Run.scrip >= mp],
-		["fuse", "FUSE", 0, "Three copies of a card at one rarity become one copy a rarity higher.",
+		["fuse", "MERGE", 0, "Three copies of a card at one rarity become one copy a rarity higher.",
 			"Ready: " + "; ".join(ready_f) + "." if ready_f.size() else "", "No three-of-a-kind yet. " + closest_fuse(), ready_f.size() > 0],
 		["evolve", "EVOLVE", 0, "An Epic card plus its matching kit becomes a new weapon card.",
 			"Ready: " + "; ".join(ready_e) + "." if ready_e.size() else "", closest_evolve(), ready_e.size() > 0],
@@ -122,7 +122,7 @@ func build() -> void:
 	var y := 330.0
 	for s in living():
 		for g in Run.fusable(s):
-			x = shortcut("%s: FUSE 3 %s" % [s.def.name, Data.card(g[0]).name.to_upper()], s, g[0], "fuse", x, y)
+			x = shortcut("%s: MERGE 3 %s" % [s.def.name, Data.card(g[0]).name.to_upper()], s, g[0], "fuse", x, y)
 		for e in Run.evolutions(s):
 			x = shortcut("%s: EVOLVE %s" % [s.def.name, Data.card(e.card).name.to_upper()], s, e.card, "evolve", x, y)
 	# S3: straight to the card bench on the first soldier's deck
@@ -208,7 +208,7 @@ func _draw() -> void:
 	Art.text(self, "READY NOW", Vector2(16, 322), 8, Color("b48cff"))
 	var any := living().any(func(s): return Run.fusable(s).size() > 0 or Run.evolutions(s).size() > 0)
 	if not any:
-		Art.text(self, "Nothing to fuse or evolve yet. Buy or level into a third copy of a card to fuse it.", Vector2(16, 346), 16, Color("9aa2ae"), HORIZONTAL_ALIGNMENT_LEFT, 2, true)
+		Art.text(self, "Nothing to merge or evolve yet. Buy or level into a third copy of a card to merge it.", Vector2(16, 346), 16, Color("9aa2ae"), HORIZONTAL_ALIGNMENT_LEFT, 2, true)
 	Art.text(self, "CARD BENCH: every upgrade for one card side by side, marked READY when you can do it now.", Vector2(16, 400), 16, Color("9aa2ae"), HORIZONTAL_ALIGNMENT_LEFT, 2, true)
 	if picking != "":
 		var by := 300.0

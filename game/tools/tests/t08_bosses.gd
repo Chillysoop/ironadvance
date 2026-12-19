@@ -1248,3 +1248,181 @@ func launchfix() -> void:
 	check(views.any(func(c): return c.label_top == "DRAW") and views.any(func(c): return c.label_top == "HAND"), "the piles are labelled")
 	b.hud.close_deck()
 	Run.meta.erase("tips_off")
+
+func launchpicks() -> void:
+	## Launch page picks (2026-12-18): B1-B3, C1-C6, P1-P6, R1-R4.
+	Run.meta["draft"] = ["moss", "hex", "vee", "rook"]
+	Run.meta["tips_off"] = true
+	Run.leave_campaign()
+	Run.new_run()
+	Run.first_run = false
+	# C1: rules that hit every enemy say "enemy", not "Jackal"
+	var jk: Array = Data.CARDS.keys().filter(func(k): return str(Data.CARDS[k].text).contains("Jackal"))
+	check(jk.is_empty(), "C1: no card rule says Jackal (%s)" % [jk.slice(0, 5)])
+	var pk: Array = []
+	for cls in Data.BRANCHES:
+		if Data.BRANCHES[cls] is Array:
+			for br in Data.BRANCHES[cls]:
+				for p in br.get("perks", []):
+					if str(p.text).contains("Jackal"):
+						pk.append(p.id)
+	check(pk.is_empty(), "C1: no ability says Jackal (%s)" % [pk.slice(0, 5)])
+	# C6: prices draw the scrip coin
+	check(Art.coin_text("BUY 60$") == "BUY $60" and Art.coin_text("+15$ BOUNTY") == "+$15 BOUNTY", "C6: a price puts the coin in front of the number (%s)" % Art.coin_text("BUY 60$"))
+	check(Art.text_width("60$", 8) > Art.text_width("60", 8) + 6, "C6: the coin takes room like a glyph")
+	# P2: the run clock
+	check(Run.clock(65) == "1:05" and Run.clock(3725) == "1:02:05", "P2: the run clock reads m:ss and h:mm:ss (%s, %s)" % [Run.clock(65), Run.clock(3725)])
+	Run.run_secs = 1234.0
+	var n0: int = Run.meta.get("run_log", []).size()
+	Run.log_run(false)
+	check(Run.meta.run_log.size() == mini(n0 + 1, Run.RUN_LOG_MAX) and float(Run.meta.run_log[0].secs) == 1234.0, "P2: a finished run goes into the run history with its time")
+	# P3, P6: the Varga suit and the last stronghold are shorter fights
+	check(float(Data.ETYPES.varga_suit.hp_k) < 0.7, "P3: the Varga suit has 15%% less HP (%s)" % Data.ETYPES.varga_suit.hp_k)
+	check(Data.FINAL_BOSS_K <= 1.0 and Data.FINAL_GATE_CAP < int(Data.ETYPES.vgate.cap), "P6: the war's last op has a softer flagship and a smaller Gate")
+	# B3: affixes fit the item
+	var flak: Array = Run.affix_pool("flak")
+	check(not flak.has("laser_pct") and not flak.has("aim_dmg") and not flak.has("blast") and not flak.has("heal"), "B3: a Flak Vest can't roll laser, AIM damage, blast or healing (%s)" % [flak])
+	check(Run.affix_pool("marksman").has("laser_pct") and Run.affix_pool("marksman").has("aim_dmg") and Run.affix_pool("tube").has("blast") and Run.affix_pool("medbag").has("heal"), "B3: rifles roll laser and AIM, the Bazooka Tube blast, the Medic Bag healing")
+	var bad := 0
+	for i in 60:
+		var it := Run.new_item("flak", 4)
+		if it.affixes.any(func(a): return a in ["laser_pct", "aim_dmg", "blast", "heal"]):
+			bad += 1
+	check(bad == 0, "B3: 60 Legendary Flak Vests roll no misfit affix (%d)" % bad)
+	# P4: trim from level 5; past 30 cards no card offer
+	var mo: Dictionary = Run.soldiers[0]
+	check(Data.TRIM_LEVEL == 5, "P4: TRIM A CARD from level 5")
+	while mo.deck.size() <= Data.DECK_SWAP:
+		mo.deck.append(Run.new_card("rifle", -1, "test"))
+	var cardopts := 0
+	for i in 30:
+		var o: Array = Run.level_options(mo)
+		cardopts += o.filter(func(x): return x.kind == "card").size()
+		if o.size() != 3:
+			cardopts += 100
+	check(cardopts == 0, "P4: a %d-card deck is offered no new card, still three options (%d)" % [mo.deck.size(), cardopts])
+	mo.deck = mo.deck.slice(0, 10)
+	# C3: the Upgrade stat raises the card the player picked
+	var target: Dictionary = mo.deck.filter(Run.upgradable)[0]
+	var t0: int = Data.tier_of(target)
+	Run.apply_option(mo, {"kind": "stat", "id": "upgrade", "name": "Field Mod", "tier": 0, "chosen": [target]})
+	check(Data.tier_of(target) == t0 + 1, "C3: Upgrade raises the picked card (%d > %d)" % [t0, Data.tier_of(target)])
+	check(Run.stat_text("upgrade", 0).begins_with("Pick"), "C3: the Upgrade option says you pick the card")
+	# C5: abilities show no rarity
+	var cv := CardView.new()
+	cv.opt = Run.perk_offers(mo)[0]
+	check(cv.tier() == -1 and Data.PERK_TIER.has(cv.opt.label.split(" ")[-1]), "C5: an ability card has no rarity, only MINOR/MAJOR/CAPSTONE (%s)" % cv.opt.label)
+	cv.free()
+	# C2: one name, MERGE
+	check(Services.card_actions(mo, mo.deck[0]).any(func(a): return a.name == "MERGE") and not Services.card_actions(mo, mo.deck[0]).any(func(a): return a.name == "FUSE"), "C2: the card bench calls it MERGE")
+	# C4: the manual's getting-stronger pages
+	var man: Array = HudScript.PauseMenu.manual(null)
+	var gi: int = -1
+	for i in man.size():
+		if man[i][0] == "GETTING STRONGER":
+			gi = i
+	check(gi >= 0 and gi % HudScript.PauseMenu.MAN_ROWS == 0 and man.slice(gi).any(func(e): return e[0] == "MERGE") and man.slice(gi).any(func(e): return e[0] == "POLISH"), "C4: GETTING STRONGER starts a manual page and lists every upgrade (row %d)" % gi)
+	# R1: every class has its own lines
+	var thin: Array = []
+	for k in ["moss", "hex", "vee", "rook", "bolt", "track", "gears", "finch", "kage", "volta", "brass", "sable"]:
+		for kind in ["kill", "od", "lvl"]:
+			if Data.CLASS_BARKS.get(k, {}).get(kind, []).size() < 6:
+				thin.append("%s.%s" % [k, kind])
+	check(thin.is_empty(), "R1: twelve classes, six lines each for a kill, Overdrive and level-up (%s)" % [thin])
+	# R3: after a won run, level 1 sometimes ends at Stormcrow or the Railbreaker
+	var wins0: int = int(Run.meta.get("wins", 0))
+	var epic := {0: 0, 1: 0}
+	for w in [0, 1]:
+		Run.meta["wins"] = w
+		for i in 60:
+			Run.seed_val = 9000 + i
+			if Run.make_level("fortress", 0).boss in Data.L1_EPICS:
+				epic[w] += 1
+	Run.meta["wins"] = wins0
+	check(epic[0] == 0 and epic[1] >= 8 and epic[1] <= 35, "R3: level 1 epic bosses only after a win, about 1 in 3 (%d / %d of 60)" % [epic[0], epic[1]])
+	# R4: three finales by seed
+	var fn := {}
+	for i in 40:
+		fn[Run.finale_for(i).name] = true
+	check(fn.size() == 3, "R4: the run's seed picks one of three finales (%s)" % [fn.keys()])
+	# R2: three more mid-level events
+	check(Data.EVENTS.has("pilot") and Data.EVENTS.has("minefield") and Data.EVENTS.has("radio") and Data.EVENTS.size() >= 6, "R2: Downed Pilot, Minefield and Enemy Radio join the events")
+	for ev in ["pilot", "minefield", "radio"]:
+		var lv := Run.make_level("desert", 1)
+		lv["event"] = ev; lv["encounter"] = ""
+		lv.erase("remix"); lv.erase("rare"); lv.erase("road")
+		Run.level = lv
+		var b: Battle = main.start_battle(1, lv)
+		b.autopick = 0
+		await until(func(): return b.state == "player" and not b.busy)
+		match ev:
+			"pilot":
+				var pl: Array = b.mid_events.troopers().filter(func(o): return o.loot.get("pilot", false))
+				check(pl.size() == 1 and pl[0].loot.get("pinned", false), "R2: a downed pilot waits pinned in the first stretch")
+				if pl.size():
+					var s0: int = Run.scrip
+					pl[0].loot.erase("pinned")
+					b.mid_events.troopers_leave()
+					await frames_wait(4)
+					check(Run.scrip >= s0 + Data.PILOT_PAY or b.stats.get("scrip", 0) > 0, "R2: the pilot pays at camp (%d > %d)" % [s0, Run.scrip])
+			"minefield":
+				var ms: Array = b.units.filter(func(o): return o.kind == "mine" and o.loot is Dictionary and o.loot.get("sweep", false))
+				check(ms.size() >= 3, "R2: the minefield lays mines across the first stretch (%d)" % ms.size())
+				for m in ms:
+					m.dead = true
+				b.mid_events.troopers_leave()
+				check(b.stats.get("swept", false), "R2: a swept field is paid at camp")
+			"radio":
+				var rc: Array = b.units.filter(func(o): return o.kind == "crate" and o.loot is Dictionary and o.loot.get("radio", false))
+				check(rc.size() == 1, "R2: the enemy radio sits at the end of the first stretch")
+				if rc.size():
+					b.alert = 5
+					var e0: int = b.sel.energy
+					b.open_crate(rc[0], false)
+					check(b.alert == 0 and b.sel.energy == e0 + 1, "R2: opening the radio drops the alert to 0 and gives +1 energy")
+		# P1: level 2 keeps half its rifleman slots Jackal
+		if ev == "pilot":
+			var jack := 0
+			for i in 24:
+				if Data.ETYPES[b.cast_foot(i)].get("faction", "jackal") == "jackal":
+					jack += 1
+			check(jack >= 10 and jack <= 16, "P1: level 2 rifleman slots are about half Jackal (%d of 24)" % jack)
+			# R1: a kill bark in the soldier's own voice
+			var line: String = b.class_bark(b.sel, "kill")
+			check(Data.CLASS_BARKS[b.sel.s.key].kill.has(line), "R1: %s barks a line of their own (%s)" % [b.sel.def.name, line])
+			# B2: transformation cards leave the hand when it wears off, and one-off cards at camp
+			var u: Unit = b.sel
+			b.mid_events.transform_bonus("monkey", u)
+			check(u.hand.filter(func(c): return c.key == "monkeyclimb").size() == 2 and u.has_st("monkey"), "B2: MONKEY gives two Monkey Climbs for a while")
+			u.st.erase("monkey")
+			b.mid_events.fat_end(u)
+			check(not u.hand.any(func(c): return c.key == "monkeyclimb"), "B2: the Monkey Climbs leave the hand when MONKEY wears off")
+			u.hand.append({"id": -2, "key": "frag", "tier": 0, "temp": true})
+			if b.T.camps.size():
+				await b.camp_ops.make_camp(b.T.camps[0])
+				check(not u.hand.any(func(c): return c.get("temp", false)), "B2: one-off cards are left at camp")
+	# B1: the finale dock is steel no blast cuts
+	var fl: Dictionary = Data.FINALE.duplicate(true)
+	Run.level = fl
+	var bf: Battle = main.start_battle(Data.LEVELS.size(), fl)
+	bf.autopick = 0
+	await until(func(): return bf.state == "player" and not bf.busy)
+	check(bf.T.hard_decks.size() == 1, "B1: the finale dock is a hard deck")
+	if bf.T.hard_decks.size():
+		var hd: Array = bf.T.hard_decks[0]
+		var mx: float = (hd[0] + hd[1]) / 2.0
+		var dy: float = hd[2] + 4.0
+		check(bf.T.solid(mx, dy), "B1: the dock deck is there")
+		bf.T.carve(mx, dy, 60.0, null)
+		check(bf.T.solid(mx, dy) and bf.T.solid(mx - 30, dy) and bf.T.solid(mx + 30, dy), "B1: a big blast on the dock leaves the deck whole")
+	await shot("launchpicks_finale_dock")
+	# R4: the two new finales build and put the flagship in the arena
+	for f in Data.FINALES.slice(1):
+		var fv: Dictionary = f.duplicate(true)
+		Run.level = fv
+		var bb: Battle = main.start_battle(Data.LEVELS.size(), fv)
+		bb.autopick = 0
+		await until(func(): return bb.state == "player" and not bb.busy)
+		check(bb.units.any(func(e): return e.team == "enemy" and bb.is_boss(e)) and bb.T.arena_x > 0, "R4: %s builds with the flagship in its arena" % f.name)
+		await shot("launchpicks_" + str(f.name).to_lower().replace(" ", "_"))
+	Run.meta.erase("tips_off")

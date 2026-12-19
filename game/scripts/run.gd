@@ -7,6 +7,7 @@ var scrip := 0
 var mission := 0
 var gear: Array = []       # gear ids
 var total_score := 0
+var run_secs := 0.0         # P2: time played on this quick run (counts at HQ too, not on paused menus)
 var history: Array = []    # per-mission result dictionaries
 var seed_val := 0
 var uid := 1
@@ -243,6 +244,11 @@ func make_level(id: String, tier: int, breach := false) -> Dictionary:
 	var nb: Array = Data.BOSS_POOLS.get(id, []).filter(func(k): return k != "varga_suit" or not campaign())  # the campaign's Varga has his own story
 	if boss == "boar" and tier >= 1 and nb.size() and brng.randf() < Data.NEW_BOSS_CHANCE:
 		boss = nb[brng.randi() % nb.size()]
+	elif boss == "boar" and tier == 0 and not campaign() and int(meta.get("wins", 0)) >= 1:
+		# R3: once a run is won, level 1 can end at Stormcrow or the Railbreaker (where the biome has them)
+		var l1: Array = Data.L1_EPICS.filter(func(k): return nb.has(k))
+		if l1.size() and brng.randf() < Data.L1_EPIC_CHANCE:
+			boss = l1[brng.randi() % l1.size()]
 	var kits: Array = Data.BOAR_KITS.keys().filter(func(k): return not Data.BOAR_KITS[k].get("biome", false))
 	var boar_kit: String = kits[vr.randi() % kits.size()] if boss == "boar" else ""
 	if boss == "boar" and tier >= 1 and Data.BIOME_BOSSES.has(id):
@@ -356,8 +362,12 @@ func roll_garrison(rng: RandomNumberGenerator) -> String:
 func garrison_of(lv: Dictionary) -> Dictionary:
 	return Data.GARRISONS.get(lv.get("garrison", "regular"), Data.GARRISONS.regular)
 
+static func finale_for(sv: int) -> Dictionary:
+	## R4: which of the three finales this run's seed gets
+	return Data.FINALES[posmod(hash([sv, "finale"]), Data.FINALES.size())]
+
 func start_finale() -> void:
-	level = Data.FINALE.duplicate(true)
+	level = finale_for(seed_val).duplicate(true)
 	if meta.unlocked.has("gatefinale"):
 		level["encounter"] = "gate"  # L3: once a campaign shut the Gate, the run's finale has a gate siege too
 	# a full heal before the harbor: squads used to arrive at 22 to 42 HP and lose every finale
@@ -497,6 +507,7 @@ func new_run() -> void:
 	burned = []
 	sway_mul = 1.0
 	total_score = 0
+	run_secs = 0.0
 	uid = 1
 	seed_val = randi()
 	for k in (daily_squad(daily) if daily != "" else draft()):
@@ -1154,12 +1165,12 @@ func stat_text(id: String, t: int) -> String:
 			return "+%d dodge. Enemy shots drift wider." % STAT_TIERS.dodge[t]
 		"upgrade":
 			var n: int = STAT_TIERS.upgrade[t]
-			return "Raise %s in this deck one rarity tier." % ("a random card" if n == 1 else "%d random cards" % n)
+			return "Pick %s in this deck to go up one rarity tier." % ("a card" if n == 1 else "%d cards" % n)
 	return Data.STAT_BOOSTS.filter(func(x): return x.id == id)[0].text
 
 func level_options(s: Dictionary) -> Array:
 	## Three choices for a level-up: a class card, a stat boost and an ability unlock.
-	## Each option rolls its own rarity.
+	## Each option rolls its own rarity. Past DECK_SWAP cards the card gives way to a second ability (P4).
 	var out: Array = []
 	var d: Dictionary = s.def
 	var ban: Array = banished.get(d.key, [])
@@ -1169,7 +1180,9 @@ func level_options(s: Dictionary) -> Array:
 		pool = full.duplicate()
 	pool.shuffle()
 	var ckey: String = pool[0]
-	out.append({"kind": "card", "key": ckey, "tier": roll_card_tier(ckey)})
+	var swap: bool = s.deck.size() > Data.DECK_SWAP  # P4: a fat deck gets a second ability or stat instead of a card
+	if not swap:
+		out.append({"kind": "card", "key": ckey, "tier": roll_card_tier(ckey)})
 	var stats: Array = Data.STAT_BOOSTS.duplicate()
 	stats.shuffle()
 	for st in stats:
@@ -1189,14 +1202,15 @@ func level_options(s: Dictionary) -> Array:
 		out.append({"kind": "stat", "id": st.id, "name": st.name, "text": stat_text(st.id, t), "tier": t})
 		break
 	var perks := perk_offers(s)
-	if perks.size():
-		var p: Dictionary = perks[randi() % perks.size()]
-		out.append(p)
-	else:
+	perks.shuffle()
+	for k in (2 if swap else 1):
+		if perks.size() > k:
+			out.append(perks[k])
+			continue
 		for st in stats:
 			if out.any(func(o): return o.get("id", "") == st.id):
 				continue
-			if st.id in ["hand", "energy", "upgrade"]:
+			if st.id in ["hand", "energy", "upgrade"] or ban.has(st.id):
 				continue
 			var t := roll_tier()
 			out.append({"kind": "stat", "id": st.id, "name": st.name, "text": stat_text(st.id, t), "tier": t})
@@ -1305,11 +1319,12 @@ func apply_option(s: Dictionary, o: Dictionary) -> String:
 					s.bonus.energy1 += 1
 				"upgrade":
 					var names: Array = []
+					var chosen: Array = o.get("chosen", [])  # C3: the cards the player picked
 					for i in STAT_TIERS.upgrade[t]:
 						var cands: Array = s.deck.filter(upgradable)
 						if cands.is_empty():
 							break
-						var c: Dictionary = cands[randi() % cands.size()]
+						var c: Dictionary = chosen[i] if i < chosen.size() and s.deck.has(chosen[i]) and upgradable(chosen[i]) else cands[randi() % cands.size()]
 						raise_tier(c)
 						names.append("%s (%s)" % [Data.card(c).name, Data.tier_name(Data.tier_of(c)).capitalize()])
 					return "%s upgraded %s." % [s.def.name, ", ".join(names)]
@@ -1339,8 +1354,19 @@ func new_item(id: String, tier := -1) -> Dictionary:
 		it.tier = 0
 	return it
 
+func affix_pool(id: String) -> Array:
+	## B3: the stats an item can roll fit what it does: laser and AIM damage on aimed weapons and
+	## sights, blast size on explosives, healing on medical kit. Anything can roll the general ones.
+	var d: Dictionary = Data.ITEMS.get(id, {})
+	var cards: Array = d.get("cards", []).map(func(k): return Data.CARDS.get(k, {}))
+	var st: Dictionary = d.get("stats", {})
+	var aimed: bool = cards.any(func(c): return c.get("type", "") == "AIM") or st.has("laser_pct") or st.has("laser_step") or st.has("sway") or st.has("aim_dmg") or st.has("head_adr")
+	var boom: bool = cards.any(func(c): return c.has("radius")) or st.has("blast")
+	var med: bool = cards.any(func(c): return c.has("heal")) or st.has("heal") or st.has("regen")
+	return Data.AFFIXES.keys().filter(func(k): return (k not in ["laser_pct", "aim_dmg"] or aimed) and (k != "blast" or boom) and (k != "heal" or med))
+
 func roll_affixes(it: Dictionary) -> void:
-	var pool: Array = Data.AFFIXES.keys()
+	var pool: Array = affix_pool(str(it.id))
 	pool.shuffle()
 	it.affixes = pool.slice(0, Data.AFFIX_COUNT[it.tier])
 
@@ -1636,8 +1662,8 @@ func merge_keep_options(g: Array) -> Array:
 				out.append(a)
 	return out
 
-func merge_new_options(exclude: Array) -> Array:
-	var pool: Array = Data.AFFIXES.keys().filter(func(a): return not exclude.has(a))
+func merge_new_options(exclude: Array, id := "") -> Array:
+	var pool: Array = (affix_pool(id) if id != "" else Data.AFFIXES.keys()).filter(func(a): return not exclude.has(a))
 	pool.shuffle()
 	return pool.slice(0, 2)
 
@@ -1659,7 +1685,7 @@ func merge_items(g: Array, chosen: Array) -> Dictionary:
 	var t: int = g[0].tier + 1
 	var out := {"uid": uid, "id": g[0].id, "tier": t, "affixes": []}
 	var aff: Array = chosen.duplicate()
-	var pool: Array = Data.AFFIXES.keys().filter(func(a): return not aff.has(a))
+	var pool: Array = affix_pool(str(g[0].id)).filter(func(a): return not aff.has(a))
 	pool.shuffle()
 	while aff.size() < Data.AFFIX_COUNT[t] and pool.size():
 		aff.append(pool.pop_back())
@@ -1717,6 +1743,26 @@ func campaign() -> bool:
 func _process(delta: float) -> void:
 	if campaign():
 		camp.secs = float(camp.get("secs", 0.0)) + delta
+	elif not soldiers.is_empty():
+		run_secs += delta
+
+static func clock(secs: float) -> String:
+	## P2: "42:07", or "1:42:07" past the hour.
+	var t := int(secs)
+	if t >= 3600:
+		return "%d:%02d:%02d" % [t / 3600, (t / 60) % 60, t % 60]
+	return "%d:%02d" % [t / 60, t % 60]
+
+const RUN_LOG_MAX := 8
+
+func log_run(won: bool) -> void:
+	## P2: the run history on the run-over screen: newest first, the last RUN_LOG_MAX runs.
+	var rl: Array = meta.get("run_log", [])
+	var reached: int = mini(history.size() + (0 if won else 1), Data.LEVELS.size() + 1)
+	rl.push_front({"won": won, "secs": run_secs, "score": total_score, "level": reached, "daily": daily,
+		"date": Time.get_date_string_from_system(), "squad": soldiers.map(func(x): return x.def.name)})
+	meta["run_log"] = rl.slice(0, RUN_LOG_MAX)
+	save_meta()
 
 func camp_path(slot: int) -> String:
 	return "user://campaign_%d.save" % slot
@@ -1942,8 +1988,8 @@ func make_op(sc: Dictionary, patrol := false, bonus := "") -> Dictionary:
 		lv["encounter"] = "gate"
 		lv.name = sc.name
 		lv.hp_mul = a.hp_mul
-		lv.boss_hp = int(a.boss_hp * 1.2)
-		lv.plate = int(a.plate * 1.2)
+		lv.boss_hp = int(a.boss_hp * Data.FINAL_BOSS_K)  # P6: was 1.2; the bot's final fights ran 57-70 rounds
+		lv.plate = int(a.plate * Data.FINAL_BOSS_K)
 	var segs: Array = lv.segments
 	var job := op_job(sc, patrol) if bonus == "" else str(Data.BONUS_OPS[bonus].job)
 	var opener: bool = int(camp.get("act", 0)) == 0 and sc.get("opener", false) and not patrol and bonus == "" and job == "push"

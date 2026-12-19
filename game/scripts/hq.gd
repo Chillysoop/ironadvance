@@ -723,7 +723,7 @@ func draw_troop_card(s: Dictionary, x: float) -> void:
 	Art.text(self, "%s  %s" % [s.def.name, Run.title_of(s).to_upper()], r.position + Vector2(8, 16), 8, Color.WHITE)
 	Art.text(self, "HP %d/%d   DECK %d   LV%d" % [s.hp, Run.eff_max_hp(s), s.deck.size(), s.lvl], r.position + Vector2(8, 32), 16, Color("e8dcc2"), HORIZONTAL_ALIGNMENT_LEFT, 0, true)
 	var al := Services.alert(s)
-	var tip: String = {"FUSE": "3 copies ready to fuse", "EVOLVE": "a card can evolve", "HURT": "hurt: patch up at the Doc's Lab"}.get(al, "")
+	var tip: String = {"MERGE": "3 copies ready to merge", "EVOLVE": "a card can evolve", "HURT": "hurt: patch up at the Doc's Lab"}.get(al, "")
 	if tip != "":
 		Art.text(self, tip, r.position + Vector2(8, 46), 16, Color("ffd23a"), HORIZONTAL_ALIGNMENT_LEFT, 0, true)
 	Art.text(self, "Click or press %d for the Dossier" % (Run.soldiers.find(s) + 1), r.position + Vector2(8, 62), 16, Color("9aa2ae"), HORIZONTAL_ALIGNMENT_LEFT, 0, true)

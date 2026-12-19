@@ -978,7 +978,9 @@ func events10_test() -> void:
 	# level ground first: on a slope the shelf carved below could miss the strip's last column
 	# altogether, so it hung from nothing and fell about one run in two
 	flat_strip(b, ex - 40, 200)
-	var gy: float = b.T.ground_at(ex + 60)
+	# the strip's own top: ground_at still reads the heights from before it was levelled, so on a
+	# level that had lower ground here the shelf came out one cell thick and the check read thin air
+	var gy: float = Data.WATER_Y - 96
 	for cxx in range(int((ex - 10) / b.CELL), int((ex + 130) / b.CELL)):
 		for cyy in range(int(gy / b.CELL) + 6, Terrain.WATER_ROW):
 			b.T.set_cell(cxx, cyy, 0)
@@ -994,7 +996,7 @@ func events10_test() -> void:
 	await b.mid_events.crumble_round()
 	await frames_wait(30)
 	# the shelf's top row or two can shake loose with the collapse; what matters is that the shelf and its soldier stay up
-	check(not sq[0].sunk and not sq[0].dead and sq[0].y < gy + 16 and b.T.solid(ex + 60, gy + 14), "ground past FALLS NEXT ROUND holds when the strip it hung from goes (%s at %d,%d, ex %d gy %d solid %s)" % [sq[0].sunk, sq[0].x, sq[0].y, ex, gy, b.T.solid(ex + 60, gy + 4)])
+	check(not sq[0].sunk and not sq[0].dead and sq[0].y < gy + 16 and b.T.solid(ex + 60, gy + 14), "ground past FALLS NEXT ROUND holds when the strip it hung from goes (%s at %d,%d, ex %d gy %d solid %s, edge %d of %d, hold %d, ground %d, booms %d)" % [sq[0].sunk, sq[0].x, sq[0].y, ex, gy, b.T.solid(ex + 60, gy + 4), b.crumble.x, b.crumble.x1, int(b.crumble.get("hold", 0)), b.T.ground_at(ex + 60), b.booms.size()])
 	# R4 dealer
 	b = await e_battle("dealer")
 	var ds: Array = b.units.filter(func(o): return o.kind == "dealer")

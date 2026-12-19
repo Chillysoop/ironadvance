@@ -194,7 +194,7 @@ func build_deck() -> void:
 		sort = {"cost": "type", "type": "rarity", "rarity": "cost"}[sort]
 		page = 0
 		build(), 112)
-	for f in [["ALL", ""], ["POLISH", "polish"], ["MOD", "mod"], ["FUSE", "fuse"], ["BURN", "burn"]]:
+	for f in [["ALL", ""], ["POLISH", "polish"], ["MOD", "mod"], ["MERGE", "fuse"], ["BURN", "burn"]]:
 		var fv: String = f[1]
 		x = small_btn(f[0], x, y, filt == fv, func(): filt = fv; page = 0; build())
 	x = small_btn("UPGRADED", x, y, show_up, func(): show_up = not show_up; build())
@@ -313,7 +313,7 @@ func open_preview(id: String) -> void:
 		"fuse":
 			var g := Services.fuse_group(me, c).slice(0, 3)
 			var n := Services.next_tier(c)
-			ov.title = "FUSE 3 %s?" % cd.name.to_upper()
+			ov.title = "MERGE 3 %s?" % cd.name.to_upper()
 			ov.sub = "Three %s copies become one %s card. Free." % [Data.tier_name(Data.tier_of(c)).capitalize(), Data.tier_name(n.tier).capitalize()]
 			for i in 3:
 				preview_card(g[i], Vector2(200 + i * 92, 166), false)
@@ -325,9 +325,9 @@ func open_preview(id: String) -> void:
 				var out := Services.fuse(me, c)
 				if not out.is_empty():
 					sel = out
-					filt = ""  # the fused card rarely passes the FUSE filter, and it should be in view
+					filt = ""  # the fused card rarely passes the MERGE filter, and it should be in view
 					Sfx.play("levelup")
-					say("Fused into %s %s." % [Data.tier_name(Data.tier_of(out)).capitalize(), Data.card(out).name])
+					say("Merged into %s %s." % [Data.tier_name(Data.tier_of(out)).capitalize(), Data.card(out).name])
 		"evolve":
 			var r := Services.evolve_rule(c)
 			var n := c.duplicate(true)
@@ -884,7 +884,7 @@ func draw_deck(me: Dictionary) -> void:
 	if readonly:
 		return
 	if sel == null:
-		var hint := "Pick a card to Polish, Mod, Fuse, Evolve or Burn it. You see the result before you pay."
+		var hint := "Pick a card to Polish, Mod, Merge, Evolve or Burn it. You see the result before you pay."
 		draw_rect(Rect2(MID.position.x, MID.end.y - 86, MID.size.x, 86), Color(0.05, 0.035, 0.03, 0.7))
 		# wrapped to the middle panel so it never runs into the side column's buttons
 		var hl := CardView.wrap_text(hint, MID.size.x - 24, 16)

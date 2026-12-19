@@ -654,6 +654,7 @@ func _on_mission_over(won: bool) -> void:
 		return
 	if not won or Run.alive_count() == 0 or Run.is_final_mission():
 		Run.daily_over()
+		Run.log_run(won and Run.alive_count() > 0)  # P2
 		Run.clear_run()  # R4: a finished run can't be continued
 	if not won or Run.alive_count() == 0:
 		Diary.line("RUN LOST")
@@ -1231,7 +1232,7 @@ class Screen extends Control:
 			if Run.hq("gate") >= 3 and Run.dial_levels.has(id):
 				# Gate Control 3: the address shows what is on the other side
 				var lv: Dictionary = Run.dial_levels[id]
-				var segs: Array = lv.segments.filter(func(sg): return not sg in ["start", "camp", "yard", "arena", "pier"])
+				var segs: Array = lv.segments.filter(func(sg): return not sg in ["start", "camp", "yard", "arena", "pier", "railyard", "throne"])
 				Art.text(self, " ".join(segs.map(func(sg): return sg.to_upper())), Vector2(cx, 438), 8, Color("53d4e2"), HORIZONTAL_ALIGNMENT_CENTER)
 				if lv.get("boss", "") not in ["", "boar", "hiveship"] and Data.ETYPES.has(lv.boss):
 					Art.text(self, "%s HP %d" % [Data.ETYPES[lv.boss].name.to_upper(), lv.boss_hp], Vector2(cx, 452), 8, Color("ff9a5d"), HORIZONTAL_ALIGNMENT_CENTER)
@@ -1338,10 +1339,27 @@ class Screen extends Control:
 			rows.append(["DAMAGE TAKEN", "FOES %d  OWN FIRE %d  TERRAIN %d" % [int(stats.get("hurt_enemy", 0)), int(stats.get("hurt_own", 0)), int(stats.get("hurt_terrain", 0))]])
 		for bt in stats.get("bounties", []):
 			rows.append(["BOUNTY " + bt[0], ("+%d$" % bt[1]) if bt[2] else "MISSED"])
+		if not Run.campaign():
+			rows.append(["RUN TIME", Run.clock(Run.run_secs)])  # P2
 		if mode == "final" or mode == "lost":
 			rows.append(["RUN SCORE", str(Run.total_score)])
+			draw_run_log()
 		draw_rows(rows, 172.0 if mode == "final" else 160.0)
 		squad_line(420, "cheer" if mode != "lost" else "idle")
+	func draw_run_log() -> void:
+		## P2: the last few runs, newest first, beside the stat table
+		var rl: Array = Run.meta.get("run_log", [])
+		if rl.size() < 2:
+			return
+		draw_rect(Rect2(690, 150, 250, 18 + 14 * mini(rl.size(), 6)), Color(0.05, 0.035, 0.03, 0.55))
+		Art.text(self, "RUN HISTORY", Vector2(815, 162), 8, Color("ffd23a"), HORIZONTAL_ALIGNMENT_CENTER)
+		for i in mini(rl.size(), 6):
+			var r: Dictionary = rl[i]
+			var res: String = "WON" if r.get("won", false) else ("FINALE" if int(r.get("level", 1)) > Data.LEVELS.size() else "LEVEL %d" % int(r.get("level", 1)))
+			var y := 178.0 + i * 14
+			Art.text(self, ("> " if i == 0 else "") + res, Vector2(700, y), 8, Color("62d26f") if r.get("won", false) else Color("e8dcc2"))
+			Art.text(self, Run.clock(float(r.get("secs", 0.0))), Vector2(850, y), 8, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+			Art.text(self, str(int(r.get("score", 0))), Vector2(932, y), 8, Color("9aa2ae"), HORIZONTAL_ALIGNMENT_RIGHT)
 	func draw_rows(rows: Array, top: float) -> void:
 		## The stat table squeezes its rows together so the last one stays clear of the squad's heads.
 		var step := minf(20.0, (332.0 - top) / maxf(1, rows.size()))  # cheering arms reach up to ~335

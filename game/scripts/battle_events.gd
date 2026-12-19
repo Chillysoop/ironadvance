@@ -43,6 +43,40 @@ func setup_events() -> void:
 			# R3: the second stretch falls away behind the squad
 			if bt.T.stretches.size() >= 2:
 				bt.crumble = {"x0": bt.T.stretches[1][0] - 60.0, "x1": bt.T.stretches[1][1] + 60.0, "x": bt.T.stretches[1][0] - 60.0, "on": false}
+		"pilot":
+			# R2 (launch): a downed pilot in the middle of the first stretch. Reach them, keep them alive to camp
+			var sp := open_spot(st0)
+			if not sp.is_empty():
+				var tr := bt.spec_kits.make_sentry(null, sp[0], sp[1], 30, [3, 4])
+				tr.loot["trooper"] = true
+				tr.loot["pinned"] = true
+				tr.loot["pilot"] = true
+				tr.heavy = false
+				tr.w = 14; tr.h = 30
+				tr.face = 1
+				bt.log_msg("A downed pilot is pinned in the wreck up ahead. Reach them and get them to camp alive for %d scrip." % Data.PILOT_PAY)
+		"minefield":
+			# a field of mines across the first stretch: clear every one before camp for a bonus
+			var n := 0
+			for i in Data.SWEEP_MINES:
+				var x: float = lerpf(st0[0] + 40.0, st0[1] - 40.0, (i + 0.5) / Data.SWEEP_MINES)
+				var gy = bt.T.stand_y(x, bt.T.ground_at(x) - 40)
+				if gy == null or bt.T.pits.any(func(p): return x > p[0] - 12 and x < p[1] + 12):
+					continue
+				var m := bt.mk_unit(); m.team = "neutral"; m.kind = "mine"; m.x = x; m.y = gy; m.w = 12; m.h = 6
+				m.loot = {"sweep": true}
+				bt.units.append(m)
+				n += 1
+			if n:
+				bt.log_msg("MINEFIELD: %d mines across the first stretch. Shoot or blast them all before camp for %d scrip." % [n, Data.SWEEP_PAY])
+		"radio":
+			# an enemy radio set at the end of the first stretch: open it to wipe the alert and rally the squad
+			var x: float = st0[1] - 50.0
+			var y = bt.T.stand_y(x, bt.T.ground_at(x) - 40)
+			if y != null:
+				var c := bt.mk_unit(); c.team = "neutral"; c.kind = "crate"; c.x = x; c.y = y; c.w = 16; c.h = 14; c.hp = 1; c.max_hp = 1
+				c.loot = {"radio": true}
+				bt.units.append(c)
 		"dealer":
 			# R4: a trader at the end of the first stretch with three items rolled now, shown before you buy
 			var x: float = st0[1] - 30.0
@@ -154,7 +188,10 @@ func check_troopers(u: Unit) -> void:
 		if tr.loot.get("pinned", false) and absf(tr.x - u.x) < 140 and absf(tr.y - u.y) < 60:
 			for o in troopers():
 				o.loot.erase("pinned")
-			bt.banner("FIRE TEAM JOINS!", Color("62d26f"), "THEY SHOOT AT THE END OF YOUR TURN UNTIL CAMP")
+			if tr.loot.get("pilot", false):
+				bt.banner("PILOT FOUND!", Color("62d26f"), "GET THEM TO CAMP ALIVE: +%d SCRIP" % Data.PILOT_PAY)
+			else:
+				bt.banner("FIRE TEAM JOINS!", Color("62d26f"), "THEY SHOOT AT THE END OF YOUR TURN UNTIL CAMP")
 			Sfx.play("power")
 			return
 
@@ -194,8 +231,24 @@ func troopers_follow() -> void:
 
 func troopers_leave() -> void:
 	for tr in troopers():
-		bt.float_text(tr, "BACK TO THE LINES", Color("62d26f"), true)
+		if tr.loot.get("pilot", false):
+			if tr.loot.get("pinned", false):
+				continue  # nobody reached them yet: they wait in the wreck
+			bt.give_scrip(Data.PILOT_PAY, tr.x, tr.y - 40, "pilot")
+			bt.float_text(tr, "PILOT EXTRACTED", Color("62d26f"), true)
+		else:
+			bt.float_text(tr, "BACK TO THE LINES", Color("62d26f"), true)
 		tr.gone = true
+	# the minefield pays once at the first camp if every mine is gone
+	var sweep: Array = bt.units.filter(func(o): return o.kind == "mine" and o.loot is Dictionary and o.loot.get("sweep", false))
+	if sweep.size() and not bt.stats.get("swept", false):
+		bt.stats["swept"] = true
+		var left: int = sweep.filter(func(o): return not o.dead and not o.gone).size()
+		if left == 0:
+			bt.give_scrip(Data.SWEEP_PAY, bt.cam_x + bt.W / 2.0, 120.0, "sweep")
+			bt.banner("MINEFIELD SWEPT", Color("62d26f"), "+%d SCRIP" % Data.SWEEP_PAY)
+		else:
+			bt.log_msg("MINEFIELD: %d mine%s left, no sweep bonus." % [left, "" if left == 1 else "s"])
 
 func dealer_price(it: Dictionary) -> int:
 	return int(round(Run.item_price(it) * Data.DEALER_MUL))
@@ -289,12 +342,13 @@ func transform_bonus(k: String, u: Unit) -> bool:
 		"zombie":
 			if u.team == "squad":
 				for i in 2:
-					u.hand.append({"id": -2, "key": "vomit", "tier": Data.base_tier("vomit"), "temp": true})
+					u.hand.append({"id": -2, "key": "vomit", "tier": Data.base_tier("vomit"), "temp": true, "trans": "zombie"})
 				u.st["zombie"] = Data.BONUS_TURNS
 		"monkey":
 			if u.team == "squad":
 				for i in 2:
-					u.hand.append({"id": -2, "key": "monkeyclimb", "tier": Data.base_tier("monkeyclimb"), "temp": true})
+					u.hand.append({"id": -2, "key": "monkeyclimb", "tier": Data.base_tier("monkeyclimb"), "temp": true, "trans": "monkey"})
+				u.st["monkey"] = Data.BONUS_TURNS
 		_:
 			return false
 	return true
@@ -304,6 +358,10 @@ func fat_end(u: Unit) -> void:
 		u.max_hp -= int(u.fl.fat_hp)
 		u.hp = mini(u.hp, u.max_hp)
 		u.fl.erase("fat_hp")
+	# B2: a transformation's cards leave the hand when it wears off
+	if u.team == "squad" and u.hand.any(func(c): return c.has("trans") and not u.has_st(c.trans)):
+		u.hand = u.hand.filter(func(c): return not c.has("trans") or u.has_st(c.trans))
+		bt.ui_dirty = true
 
 # --- D3 fun toggles
 func bounce_body(u: Unit, imp: float) -> bool:

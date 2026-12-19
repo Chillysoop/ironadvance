@@ -837,6 +837,8 @@ func run() -> void:
 			await lpicks()
 		"launchfix":
 			await launchfix()
+		"launchpicks":
+			await launchpicks()
 		"campsweep":
 			await campsweep()
 		"bcalls":

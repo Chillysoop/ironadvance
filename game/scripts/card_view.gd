@@ -105,9 +105,9 @@ func tier() -> int:
 	match opt.get("kind", "card"):
 		"card":
 			return Data.tier_of(opt)
-		"stat", "perk", "gear", "item":
+		"stat", "gear", "item":
 			return opt.get("tier", -1)
-	return -1
+	return -1  # C5: abilities have no rarity; their banner says MINOR, MAJOR or CAPSTONE
 
 func draw_rarity(w: float, h: float, t: int, dim: bool) -> void:
 	## Rarity frame: colored border and gem, a shine sweep on Epic+, sparks on Legendary.

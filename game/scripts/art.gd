@@ -193,9 +193,43 @@ func muzzle_offset(sheet: String, anim: String, frame: int, gun_angle: float) ->
 	var tip := Vector2(gt.get_width() - gp[0] - 1, 0).rotated(gun_angle)
 	return (Vector2(sh[0] - m.anchor[0], sh[1] - m.anchor[1]) + tip) * PX
 
+var _coin_re: RegEx = null
+
+func coin_text(s: String) -> String:
+	## C6: scrip prices are written "60$" in code; on screen the $ becomes the coin icon, in front.
+	if not s.contains("$"):
+		return s
+	if _coin_re == null:
+		_coin_re = RegEx.new()
+		_coin_re.compile("(\\d+)\\$")
+	var out := ""
+	var at := 0
+	for m in _coin_re.search_all(s):
+		out += s.substr(at, m.get_start() - at) + "$" + m.get_string(1)
+		at = m.get_end()
+	return out + s.substr(at)
+
+func coin_w(size: int) -> float:
+	return (8.0 if size <= 8 else 12.0) + 2.0
+
 func text(ci: CanvasItem, s: String, pos: Vector2, size: int, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT, outline := 2, body := false, alpha := 1.0) -> void:
 	## Pixel text with a hard dark outline and drop shadow, Metal Slug HUD style.
 	var fo: Font = font_b if body else font
+	if s.contains("$"):
+		# C6: draw each $ as the scrip coin
+		s = coin_text(s)
+		var parts := s.split("$")
+		var tw := text_width(s, size, body)
+		var cx := pos.x - (tw / 2.0 if align == HORIZONTAL_ALIGNMENT_CENTER else (tw if align == HORIZONTAL_ALIGNMENT_RIGHT else 0.0))
+		var cs := coin_w(size) - 2.0
+		for i in parts.size():
+			if i > 0:
+				ci.draw_texture_rect(tex.ic8_coin, Rect2(round(cx), round(pos.y - cs + (0.0 if size <= 8 else 1.0)), cs, cs), false, Color(1, 1, 1, alpha))
+				cx += coin_w(size)
+			if parts[i] != "":
+				text(ci, parts[i], Vector2(cx, pos.y), size, col, HORIZONTAL_ALIGNMENT_LEFT, outline, body, alpha)
+				cx += fo.get_string_size(parts[i], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		return
 	var w := fo.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var x := pos.x
 	if align == HORIZONTAL_ALIGNMENT_CENTER:
@@ -210,6 +244,9 @@ func text(ci: CanvasItem, s: String, pos: Vector2, size: int, col: Color, align 
 	ci.draw_string(fo, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(col, col.a * alpha))
 
 func text_width(s: String, size: int, body := false) -> float:
+	if s.contains("$"):
+		var n := s.count("$")
+		return (font_b if body else font).get_string_size(s.replace("$", ""), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + n * coin_w(size)
 	return (font_b if body else font).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 
 func draw_tags(ci: CanvasItem, pos: Vector2, n: int, sc := 1.0, total := -1) -> void:

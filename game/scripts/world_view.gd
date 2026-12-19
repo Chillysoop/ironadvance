@@ -2514,7 +2514,7 @@ func draw_hover(cv: CanvasItem) -> void:
 		if h.fl.get("turned", false):
 			lines.append("TURNED: this Jackal fights the Vharr now, and still you.")
 		if h.fl.has("mind"):
-			lines.append("LINKED BY SABLE: it fights its own side until the Jackal phase ends.")
+			lines.append("LINKED BY SABLE: it fights its own side until the enemy phase ends.")
 		if h.type == "bosspart":
 			var P: Dictionary = Data.BOSS_PARTS.get(h.fl.get("part", ""), {})
 			lines = [str(P.get("name", "Boss Part")).to_upper(), "HP %d/%d" % [h.hp, h.max_hp], P.get("note", E.note)]
@@ -2533,7 +2533,7 @@ func draw_hover(cv: CanvasItem) -> void:
 	elif h.kind == "fuel":
 		lines = ["FUEL TANK", ("Leaking: blows after %d more enemy phase(s)." % h.leak) if h.leak != null else "Shoot it: it leaks and blows in 2 turns.", "Blast it: it goes up now. Blast 84."]
 	elif h.kind == "charge":
-		lines = ["SAPPER CHARGE", "Blows when the Jackals move next.", "Shoot it to defuse. Blast 48."]
+		lines = ["SAPPER CHARGE", "Blows when the enemies move next.", "Shoot it to defuse. Blast 48."]
 	elif h.kind == "crate":
 		lines = ["SUPPLY CRATE", "Shoot it or blast it open. The loot pops out:", "careful, it can roll into a pit."]
 	elif h.kind == "wreck":
@@ -2556,13 +2556,13 @@ func draw_hover(cv: CanvasItem) -> void:
 			lines.append("Anything left behind goes to the stash.")
 	elif h.kind == "pad":
 		var B: Dictionary = Data.BONUSES[b.pad_bonus(h)]
-		lines = ["BONUS PAD: " + B.name, "READY: whoever stands on it takes it." if h.loot.ready else "Ready in %d round%s." % [h.loot.t, "" if h.loot.t == 1 else "s"], B.text, "Jackals race for it too."]
+		lines = ["BONUS PAD: " + B.name, "READY: whoever stands on it takes it." if h.loot.ready else "Ready in %d round%s." % [h.loot.t, "" if h.loot.t == 1 else "s"], B.text, "Enemies race for it too."]
 	elif h.kind == "jbox":
-		lines = ["JUNCTION BOX: " + ("LIVE" if h.loot.on else "DEAD"), "Anyone standing on its cable: 4 damage, and Jackals are stunned.", "Once a round each. Knock Jackals onto it.", "Shoot or blast the box to cut the power."] if h.loot.on else ["JUNCTION BOX: DEAD", "The cable is safe to cross."]
+		lines = ["JUNCTION BOX: " + ("LIVE" if h.loot.on else "DEAD"), "Anyone standing on its cable: 4 damage, and enemies are stunned.", "Once a round each. Knock enemies onto it.", "Shoot or blast the box to cut the power."] if h.loot.on else ["JUNCTION BOX: DEAD", "The cable is safe to cross."]
 	elif h.kind == "mine":
-		lines = ["JACKAL MINE", "Your soldiers set it off by stepping on it.", "Jackals only trip it when they land on it: knock them onto it.", "Shoot or blast it to clear it. Blast 38."]
+		lines = ["ENEMY MINE", "Your soldiers set it off by stepping on it.", "Enemies only trip it when they land on it: knock them onto it.", "Shoot or blast it to clear it. Blast 38."]
 	elif h.kind == "cart":
-		lines = ["MINE CART", "Hit it with anything and it rolls away from you.", "It runs over every Jackal in its path: 18 damage each."]
+		lines = ["MINE CART", "Hit it with anything and it rolls away from you.", "It runs over every enemy in its path: 18 damage each."]
 	elif h.is_prop():
 		lines = ["FUEL BARREL", "Explodes when hit. Blast 44."]
 	elif h.kind == "sentry" and h.loot.get("trooper", false):
@@ -2572,10 +2572,10 @@ func draw_hover(cv: CanvasItem) -> void:
 	elif h.kind == "sentry":
 		lines = ["SENTRY GUN  HP %d/%d" % [h.hp, h.max_hp], "Shoots the nearest enemy along its laser", "at the end of your turn. Your shots pass it."]
 	elif h.kind == "sticky":
-		lines = ["STICKY CHARGE  BLAST %s" % Data.meters(h.loot.r), "A Clacker sets it off. So does a Jackal", "stepping on it in their phase."]
+		lines = ["STICKY CHARGE  BLAST %s" % Data.meters(h.loot.r), "A Clacker sets it off. So does an enemy", "stepping on it in their phase."]
 	elif h.kind == "slug":
 		var left: int = h.loot.get("turns", 1)
-		lines = ["SV-001 SLUG  %d ROUND%s LEFT" % [left, "" if left == 1 else "S"], "Your Metal Slug drives itself: after your turn it rolls forward,", "crushes Jackals in its way and shells the three nearest.", "NOBODY CAN CLIMB IN. To drive, walk onto a parked Jackal", "vehicle (the ones with a steering wheel over them)."]
+		lines = ["SV-001 SLUG  %d ROUND%s LEFT" % [left, "" if left == 1 else "S"], "Your Metal Slug drives itself: after your turn it rolls forward,", "crushes enemies in its way and shells the three nearest.", "NOBODY CAN CLIMB IN. To drive, walk onto a parked enemy", "vehicle (the ones with a steering wheel over them)."]
 	elif h.kind == "ride":
 		var V: Dictionary = Data.VEHICLES[h.loot.type]
 		var hp: int = h.loot.get("hp", -1)

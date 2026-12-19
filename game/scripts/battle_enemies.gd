@@ -460,6 +460,8 @@ func enemy_phase() -> void:
 		await bt.wait(50)
 	if bt.rounds_since_scroll > bt.stall_limit() and bt.alert >= 6 and not bt.boss_dead and randf() < 0.4:
 		calls += 1
+	if bt.final_stronghold():
+		calls = 0  # P6: the war's last fight is the flagship and the Gate, not an endless stream of paratroopers
 	if calls and not bt.boss_dead and bt.mission_idx == 0 and not bt.breach and not bt.T.ceiling:
 		await plane_drop(1 + bt.alert / 4)  # E3: the Jackals' own backup comes by plane
 		calls = 0
@@ -985,7 +987,7 @@ func enemy_act(e: Unit) -> void:
 				var ch := bt.mk_unit()
 				ch.team = "neutral"; ch.kind = "charge"; ch.x = cx; ch.y = cy; ch.w = 14; ch.h = 12
 				bt.units.append(ch)
-				bt.log_msg("A sapper planted a charge. It blows when the Jackals move next. Shoot it to defuse.")
+				bt.log_msg("A sapper planted a charge. It blows when the enemies move next. Shoot it to defuse.")
 				await bt.wait(14)
 				await enemy_advance(e, e.x - dir * 70, 70)
 		return
@@ -1124,7 +1126,8 @@ func pod_ambush() -> void:
 func vgate_act(e: Unit) -> void:
 	## E6: one alien comes through the gate on the squad's side, until four from it are alive.
 	var E: Dictionary = Data.ETYPES.vgate
-	if bt.units.filter(func(o): return o.fl.get("from") == e and not o.dead).size() >= E.cap:
+	var cap: int = Data.FINAL_GATE_CAP if bt.final_stronghold() else int(E.cap)  # P6
+	if bt.units.filter(func(o): return o.fl.get("from") == e and not o.dead).size() >= cap:
 		return
 	var tg = bt.nearest_squad(e)
 	var dir := -1.0 if tg == null or tg.x < e.x else 1.0

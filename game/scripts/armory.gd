@@ -425,7 +425,7 @@ func next_merge_step() -> void:
 	if not merging.has("picked") and chosen.size() < Data.AFFIX_COUNT[t]:
 		merging.picked = true
 		merging.step = "ADD ONE NEW AFFIX"
-		merging.opts = Run.merge_new_options(chosen)
+		merging.opts = Run.merge_new_options(chosen, str(merging.group[0].id))
 		build()
 		return
 	var out := Run.merge_items(merging.group, chosen)
