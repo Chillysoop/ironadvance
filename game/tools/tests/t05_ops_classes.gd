@@ -847,6 +847,33 @@ func gearpick() -> void:
 	await frames_wait(4)
 	await shot("gp_kit_hover2")
 	gp.hover_row = -1
+	# clicking KIT 2 on the left previews that swap without equipping it
+	var k2_old = rook.s.equip.kit2
+	await click_at(gp.get_global_transform_with_canvas() * gp.slot_rect(3).get_center())
+	await frames_wait(6)
+	warp(Vector2(480, 520))
+	await frames_wait(4)
+	gp = gear_panel(b)
+	check(gp != null and gp.pinned == 1 and gp.focus_row() == 1 and gp.old_card.visible, "clicking KIT 2 previews swapping it (pinned %d, focus %d)" % [gp.pinned if gp else -9, gp.focus_row() if gp else -9])
+	check(rook.s.equip.kit2 == k2_old, "the preview click equips nothing")
+	await shot("gp_kit_preview2")
+	# every WHAT CHANGES line with a stat or card has a hover tip, and a loss reads as a minus
+	var wz: Array = Tip.zones.get(gp.get_instance_id(), []).filter(func(z): return z.r.position.x == 272)
+	var ch2: Array = ArmoryScript.equip_changes(rook.s, det, "kit2")
+	check(wz.size() >= 2 and wz.all(func(z): return String(z.text).length() > 20), "WHAT CHANGES lines have hover tips (%s)" % [wz.map(func(z): return z.title)])
+	check(ch2.all(func(l): return not String(l[0]).begins_with("- +") and not String(l[0]).begins_with("+ +")), "change lines read cleanly: %s" % [ch2.map(func(l): return l[0])])
+	if wz.size():
+		var tp: Vector2 = gp.get_global_transform_with_canvas() * wz[wz.size() - 1].r.get_center()
+		warp(tp)
+		# a real cursor move too, so the Tip layer (which reads the mouse, not pushed events) shows the box
+		Input.warp_mouse(tp * Vector2(get_window().size) / Vector2(960, 540))
+		await frames_wait(6)
+		await shot("gp_change_tip")
+	await click_at(gp.get_global_transform_with_canvas() * gp.slot_rect(2).get_center())
+	await frames_wait(6)
+	check(gp.pinned == 0, "clicking KIT 1 moves the preview there")
+	warp(Vector2(480, 200))
+	await frames_wait(4)
 	# AUTO-EQUIP hands it to Vee
 	var vkit = vee.s.equip.kit1
 	gp.press_auto()
